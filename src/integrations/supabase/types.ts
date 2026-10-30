@@ -14,16 +14,369 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      case_updates: {
+        Row: {
+          action: Database["public"]["Enums"]["update_action"]
+          author: string
+          case_id: string
+          created_at: string
+          id: string
+          notes: string
+        }
+        Insert: {
+          action: Database["public"]["Enums"]["update_action"]
+          author: string
+          case_id: string
+          created_at?: string
+          id?: string
+          notes?: string
+        }
+        Update: {
+          action?: Database["public"]["Enums"]["update_action"]
+          author?: string
+          case_id?: string
+          created_at?: string
+          id?: string
+          notes?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_updates_author_fkey"
+            columns: ["author"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_updates_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cases: {
+        Row: {
+          assigned_to: string | null
+          attendance_after: number | null
+          attendance_before: number | null
+          case_number: string
+          case_seq: number
+          created_at: string
+          created_by: string
+          date_referred: string | null
+          date_resolved: string | null
+          description: string
+          first_followup_at: string | null
+          flagged_by: string
+          gender: string
+          id: string
+          last_updated_by: string
+          outcome: Database["public"]["Enums"]["case_outcome"] | null
+          priority: Database["public"]["Enums"]["case_priority"]
+          referral_notes: string | null
+          referral_partner_id: string | null
+          referral_service: string | null
+          school_id: string
+          sensitive_concern: boolean
+          status: Database["public"]["Enums"]["case_status"]
+          student_class: string
+          student_code: string
+          updated_at: string
+          warning_signs: Json
+        }
+        Insert: {
+          assigned_to?: string | null
+          attendance_after?: number | null
+          attendance_before?: number | null
+          case_number: string
+          case_seq?: number
+          created_at?: string
+          created_by: string
+          date_referred?: string | null
+          date_resolved?: string | null
+          description?: string
+          first_followup_at?: string | null
+          flagged_by: string
+          gender: string
+          id?: string
+          last_updated_by: string
+          outcome?: Database["public"]["Enums"]["case_outcome"] | null
+          priority?: Database["public"]["Enums"]["case_priority"]
+          referral_notes?: string | null
+          referral_partner_id?: string | null
+          referral_service?: string | null
+          school_id: string
+          sensitive_concern?: boolean
+          status?: Database["public"]["Enums"]["case_status"]
+          student_class: string
+          student_code: string
+          updated_at?: string
+          warning_signs?: Json
+        }
+        Update: {
+          assigned_to?: string | null
+          attendance_after?: number | null
+          attendance_before?: number | null
+          case_number?: string
+          case_seq?: number
+          created_at?: string
+          created_by?: string
+          date_referred?: string | null
+          date_resolved?: string | null
+          description?: string
+          first_followup_at?: string | null
+          flagged_by?: string
+          gender?: string
+          id?: string
+          last_updated_by?: string
+          outcome?: Database["public"]["Enums"]["case_outcome"] | null
+          priority?: Database["public"]["Enums"]["case_priority"]
+          referral_notes?: string | null
+          referral_partner_id?: string | null
+          referral_service?: string | null
+          school_id?: string
+          sensitive_concern?: boolean
+          status?: Database["public"]["Enums"]["case_status"]
+          student_class?: string
+          student_code?: string
+          updated_at?: string
+          warning_signs?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cases_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cases_flagged_by_fkey"
+            columns: ["flagged_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cases_referral_partner_id_fkey"
+            columns: ["referral_partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cases_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partners: {
+        Row: {
+          active: boolean
+          contact_detail: string | null
+          contact_person: string | null
+          created_at: string
+          id: string
+          name: string
+          service_type: string
+        }
+        Insert: {
+          active?: boolean
+          contact_detail?: string | null
+          contact_person?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          service_type: string
+        }
+        Update: {
+          active?: boolean
+          contact_detail?: string | null
+          contact_person?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          service_type?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          access_code: string
+          active: boolean
+          created_at: string
+          full_name: string
+          id: string
+          school_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          access_code: string
+          active?: boolean
+          created_at?: string
+          full_name: string
+          id: string
+          school_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_code?: string
+          active?: boolean
+          created_at?: string
+          full_name?: string
+          id?: string
+          school_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      schools: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          school_number: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          school_number: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          school_number?: string
+        }
+        Relationships: []
+      }
+      settings: {
+        Row: {
+          id: number
+          overdue_days_high: number
+          overdue_days_other: number
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          overdue_days_high?: number
+          overdue_days_other?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          overdue_days_high?: number
+          overdue_days_other?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      add_case_update: {
+        Args: {
+          p_action: Database["public"]["Enums"]["update_action"]
+          p_case_id: string
+          p_notes: string
+        }
+        Returns: {
+          action: Database["public"]["Enums"]["update_action"]
+          author: string
+          case_id: string
+          created_at: string
+          id: string
+          notes: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "case_updates"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      find_open_case: {
+        Args: { _code: string; _school: string }
+        Returns: {
+          case_number: string
+          id: string
+          priority: Database["public"]["Enums"]["case_priority"]
+          status: Database["public"]["Enums"]["case_status"]
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      my_school: { Args: never; Returns: string }
+      profile_basics: {
+        Args: { _ids: string[] }
+        Returns: {
+          full_name: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          school_id: string
+        }[]
+      }
+      school_staff: {
+        Args: never
+        Returns: {
+          full_name: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+        }[]
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "teacher" | "school_admin" | "social_worker" | "team_admin"
+      case_outcome: "back_on_track" | "referred_handed_over" | "closed"
+      case_priority: "low" | "medium" | "high"
+      case_status: "flagged" | "in_follow_up" | "referred" | "resolved"
+      update_action:
+        | "student_meeting"
+        | "family_contact"
+        | "teacher_meeting"
+        | "material_support"
+        | "in_school_counseling"
+        | "referral"
+        | "note"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +503,20 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["teacher", "school_admin", "social_worker", "team_admin"],
+      case_outcome: ["back_on_track", "referred_handed_over", "closed"],
+      case_priority: ["low", "medium", "high"],
+      case_status: ["flagged", "in_follow_up", "referred", "resolved"],
+      update_action: [
+        "student_meeting",
+        "family_contact",
+        "teacher_meeting",
+        "material_support",
+        "in_school_counseling",
+        "referral",
+        "note",
+      ],
+    },
   },
 } as const
