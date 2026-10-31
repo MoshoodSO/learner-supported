@@ -1,0 +1,167 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { meQuery, partnersQuery, settingsQuery, staffNamesQuery } from "@/lib/session";
+import { isOverdue, type CaseOutcome, type UpdateAction } from "@/lib/case-logic";
+import { OUTCOMES, REFERRAL_SERVICES, UPDATE_ACTIONS, outcomeLabel, updateActionLabel, warningSignLabel } from "@/lib/constants";
+import { OverdueBadge, PriorityBadge, StatusBadge } from "@/components/case-badges";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+
+const caseQuery = (id: string) => queryOptions({
+  queryKey: ["cases", id],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("cases").select("*").eq("id", id).maybeSingle();
+    if (error) throw error;
+    const { data: updates } = await supabase.from("case_updates").select("*").eq("case_id", id).order("created_at", { ascending: false });
+    return { c: data, updates: updates ?? [] };
+  },
+});
+
+export const Route = createFileRoute("/_authenticated/cases/$caseId")({
+  head: () => ({ meta: [{ title: "Case details — Watchman" }, { name: "description", content: "Case follow-up, referral and outcome." }, { property: "og:title", content: "Case details — Watchman" }, { property: "og:description", content: "Case follow-up, referral and outcome." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loader: ({ context, params }) => Promise.all([context.queryClient.ensureQueryData(caseQuery(params.caseId)), context.queryClient.ensureQueryData(partnersQuery), context.queryClient.ensureQueryData(settingsQuery)]),
+  component: CaseDetail,
+  errorComponent: ({ error }) => <p className="text-destructive">{error.message}</p>,
+  notFoundComponent: () => <p>Case not found.</p>,
+});
+
+const sel = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm";
+
+function CaseDetail() {
+  const { caseId } = Route.useParams();
+  const qc = useQueryClient();
+  const { data: { c, updates } } = useSuspenseQuery(caseQuery(caseId));
+  const { data: me } = useSuspenseQuery(meQuery);
+  const { data: partners } = useSuspenseQuery(partnersQuery);
+  const { data: limits } = useSuspenseQuery(settingsQuery);
+  const ids = c ? [c.flagged_by, c.assigned_to, ...updates.map((u) => u.author)].filter(Boolean) as string[] : [];
+  const { data: names = {} } = useQuery(staffNamesQuery([...new Set(ids)]));
+  const { data: staff = [] } = useQuery({ queryKey: ["school_staff"], queryFn: async () => (await supabase.rpc("school_staff")).data ?? [] });
+
+  const [action, setAction] = useState<UpdateAction>("student_meeting");
+  const [notes, setNotes] = useState("");
+  const [svc, setSvc] = useState("counseling");
+  const [partner, setPartner] = useState("");
+  const [refNotes, setRefNotes] = useState("");
+  const [outcome, setOutcome] = useState<CaseOutcome>("back_on_track");
+  const [attAfter, setAttAfter] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  if (!c || !me) return <p className="text-muted-foreground">Case not found or you don't have access.</p>;
+  const canManage = me.role !== "teacher";
+  const open = c.status !== "resolved";
+  const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["cases"] })]);
+
+  async function run(fn: () => Promise<{ error: { message: string } | null }>, ok: string) {
+    setBusy(true);
+    const { error } = await fn();
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success(ok);
+    await refresh();
+  }
+
+  const logUpdate = () => run(async () => {
+    const r = await supabase.rpc("add_case_update", { p_case_id: c.id, p_action: action, p_notes: notes });
+    if (!r.error) setNotes("");
+    return r;
+  }, "Update logged");
+
+  const assign = (uid: string) => run(async () => supabase.from("cases").update({ assigned_to: uid || null, last_updated_by: me.id, updated_at: new Date().toISOString() }).eq("id", c.id), "Assignment saved");
+
+  const refer = () => run(async () => {
+    if (!partner) return { error: { message: "Choose a partner" } };
+    const r = await supabase.from("cases").update({ status: "referred", referral_service: svc, referral_partner_id: partner, referral_notes: refNotes, date_referred: new Date().toISOString(), last_updated_by: me.id }).eq("id", c.id);
+    if (r.error) return r;
+    const pName = partners.find((p) => p.id === partner)?.name ?? "";
+    return supabase.rpc("add_case_update", { p_case_id: c.id, p_action: "referral", p_notes: `Referred to ${pName}. ${refNotes}`.trim() });
+  }, "Case referred");
+
+  const resolve = () => run(async () => supabase.from("cases").update({ status: "resolved", outcome, attendance_after: attAfter ? Number(attAfter) : null, date_resolved: new Date().toISOString(), last_updated_by: me.id, updated_at: new Date().toISOString() }).eq("id", c.id), "Case resolved");
+
+  const partnerName = partners.find((p) => p.id === c.referral_partner_id)?.name;
+  const workers = staff.filter((s) => s.role === "social_worker" || s.role === "school_admin");
+
+  return (
+    <div className="space-y-6">
+      <Link to="/cases" className="text-sm text-muted-foreground hover:underline">← All cases</Link>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="heading-display text-4xl text-foreground">{c.case_number}</h1>
+        <StatusBadge status={c.status} /><PriorityBadge priority={c.priority} />
+        {isOverdue(c.status, c.priority, c.updated_at, limits) && <OverdueBadge />}
+        {c.sensitive_concern && <span className="rounded-full bg-priority-high-soft px-2.5 py-0.5 text-xs font-medium text-priority-high-foreground">Sensitive</span>}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <section className="rounded-xl border border-border bg-card p-6">
+            <dl className="grid gap-4 text-sm sm:grid-cols-3">
+              <div><dt className="text-muted-foreground">Student</dt><dd className="font-medium">{c.student_code}</dd></div>
+              <div><dt className="text-muted-foreground">Class · Gender</dt><dd className="font-medium">{c.student_class} · {c.gender}</dd></div>
+              <div><dt className="text-muted-foreground">Flagged by</dt><dd className="font-medium">{names[c.flagged_by] ?? "—"} · {new Date(c.created_at).toLocaleDateString()}</dd></div>
+              <div><dt className="text-muted-foreground">Attendance before</dt><dd className="font-medium">{c.attendance_before ?? "—"}{c.attendance_before != null && "%"}</dd></div>
+              <div><dt className="text-muted-foreground">Attendance after</dt><dd className="font-medium">{c.attendance_after ?? "—"}{c.attendance_after != null && "%"}</dd></div>
+              <div><dt className="text-muted-foreground">Assigned to</dt><dd className="font-medium">{c.assigned_to ? names[c.assigned_to] ?? "…" : "Unassigned"}</dd></div>
+            </dl>
+            <div className="mt-4 flex flex-wrap gap-2">{(c.warning_signs as string[]).map((w) => <span key={w} className="rounded-md bg-secondary px-2 py-1 text-xs">{warningSignLabel(w)}</span>)}</div>
+            {c.description && <p className="mt-4 text-sm text-foreground">{c.description}</p>}
+            {c.status === "referred" || c.referral_partner_id ? <p className="mt-4 rounded-md bg-case-referred p-3 text-sm text-case-referred-foreground">Referred to <b>{partnerName}</b> ({c.referral_service}) on {c.date_referred && new Date(c.date_referred).toLocaleDateString()}. {c.referral_notes}</p> : null}
+            {c.outcome && <p className="mt-4 rounded-md bg-case-resolved p-3 text-sm text-case-resolved-foreground">Outcome: <b>{outcomeLabel(c.outcome)}</b> on {c.date_resolved && new Date(c.date_resolved).toLocaleDateString()}</p>}
+          </section>
+
+          {open && (
+            <section className="space-y-3 rounded-xl border border-border bg-card p-6">
+              <h2 className="font-semibold">Log follow-up</h2>
+              <select className={sel} value={action} onChange={(e) => setAction(e.target.value as UpdateAction)}>{UPDATE_ACTIONS.filter((a) => a.value !== "referral").map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}</select>
+              <Textarea rows={3} placeholder="What happened?" value={notes} onChange={(e) => setNotes(e.target.value)} />
+              <Button onClick={logUpdate} disabled={busy}>Save update</Button>
+            </section>
+          )}
+
+          <section className="rounded-xl border border-border bg-card p-6">
+            <h2 className="font-semibold">Timeline</h2>
+            <ol className="mt-4 space-y-4 border-l border-border pl-4">
+              {updates.map((u) => (
+                <li key={u.id}><div className="text-sm font-medium">{updateActionLabel(u.action)} <span className="font-normal text-muted-foreground">· {names[u.author] ?? "…"} · {new Date(u.created_at).toLocaleString()}</span></div>{u.notes && <p className="text-sm text-muted-foreground">{u.notes}</p>}</li>
+              ))}
+              <li><div className="text-sm font-medium">Flagged <span className="font-normal text-muted-foreground">· {new Date(c.created_at).toLocaleString()}</span></div></li>
+            </ol>
+          </section>
+        </div>
+
+        {canManage && open && (
+          <aside className="space-y-6">
+            <section className="space-y-2 rounded-xl border border-border bg-card p-6">
+              <h2 className="font-semibold">Assign social worker</h2>
+              <select className={sel} value={c.assigned_to ?? ""} onChange={(e) => assign(e.target.value)} disabled={busy}>
+                <option value="">Unassigned</option>
+                {workers.map((w) => <option key={w.id} value={w.id}>{w.full_name}</option>)}
+              </select>
+            </section>
+            <section className="space-y-2 rounded-xl border border-border bg-card p-6">
+              <h2 className="font-semibold">Refer to partner</h2>
+              <Label>Service</Label>
+              <select className={sel} value={svc} onChange={(e) => setSvc(e.target.value)}>{REFERRAL_SERVICES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>
+              <Label>Partner</Label>
+              <select className={sel} value={partner} onChange={(e) => setPartner(e.target.value)}><option value="">Choose…</option>{partners.filter((p) => p.active).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+              <Textarea rows={2} placeholder="Referral notes" value={refNotes} onChange={(e) => setRefNotes(e.target.value)} />
+              <Button variant="outline" onClick={refer} disabled={busy}>Refer case</Button>
+            </section>
+            <section className="space-y-2 rounded-xl border border-border bg-card p-6">
+              <h2 className="font-semibold">Resolve case</h2>
+              <select className={sel} value={outcome} onChange={(e) => setOutcome(e.target.value as CaseOutcome)}>{OUTCOMES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+              <Label>Attendance after (%)</Label>
+              <Input type="number" min={0} max={100} value={attAfter} onChange={(e) => setAttAfter(e.target.value)} />
+              <Button onClick={resolve} disabled={busy}>Mark resolved</Button>
+            </section>
+          </aside>
+        )}
+      </div>
+    </div>
+  );
+}
