@@ -1,14 +1,16 @@
-# Welcome to your Lovable project
+# Every Learner Supported
+
+I want to build a simple case-management platform for our project where teachers log warming signs that a student may drop out, a social worker follows up, serious cases are referred to partners such as counselors and NGOs, and our team tracks a few numbers to show whether it works. Use the txt document above as guide and use this website as template https://every-girl-graduates.lovable.app/login, but their should be an hompate before the login portal
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/2913f539-448e-486c-8eef-3f534be7adbe).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +22,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
