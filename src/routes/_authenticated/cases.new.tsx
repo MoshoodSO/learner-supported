@@ -46,7 +46,7 @@ function NewCase() {
     if (!signs.length) return setErr("Pick at least one warning sign.");
     setBusy(true);
     const { data: existing } = await supabase.rpc("find_open_case", { _school: me!.schoolId!, _code: c });
-    if (existing?.length) { setBusy(false); return setDup(existing[0]); }
+    if (existing?.length) { setBusy(false); return setDup(existing[0] ?? null); }
     const att = attendance ? Number(attendance) : null;
     const { data, error } = await supabase.from("cases").insert({
       case_number: "", school_id: me!.schoolId!, student_code: c, student_class: cls, gender,
