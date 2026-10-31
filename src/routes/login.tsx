@@ -63,7 +63,7 @@ function Login() {
             <Label htmlFor="code">Access code</Label>
             <div className="relative">
               <KeyRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input id="code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. TCH-AB12C" className="pl-9 uppercase" autoComplete="off" />
+              <Input id="code" type="password" value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. TCH-AB12C" className="pl-9 uppercase" autoComplete="current-password" />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
