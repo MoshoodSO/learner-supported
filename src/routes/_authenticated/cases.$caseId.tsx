@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/cases/$caseId")({
   head: () => ({ meta: [{ title: "Case details — Watchman" }, { name: "description", content: "Case follow-up, referral and outcome." }, { property: "og:title", content: "Case details — Watchman" }, { property: "og:description", content: "Case follow-up, referral and outcome." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context, params }) => Promise.all([context.queryClient.ensureQueryData(caseQuery(params.caseId)), context.queryClient.ensureQueryData(partnersQuery), context.queryClient.ensureQueryData(settingsQuery)]),
   component: CaseDetail,
-  errorComponent: ({ error }) => <p className="text-destructive">{error.message}</p>,
+  errorComponent: ({ error }) => <p className="text-destructive">{(error as Error).message}</p>,
   notFoundComponent: () => <p>Case not found.</p>,
 });
 
@@ -61,7 +61,7 @@ function CaseDetail() {
     setBusy(true);
     const { error } = await fn();
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(ok);
     await refresh();
   }

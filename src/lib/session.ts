@@ -27,7 +27,7 @@ export const meQuery = queryOptions({
     return {
       id: p.id,
       fullName: p.full_name,
-      role: r[0].role,
+      role: r[0]!.role,
       schoolId: p.school_id,
       schoolName: school?.name ?? null,
       schoolNumber: school?.school_number ?? null,
