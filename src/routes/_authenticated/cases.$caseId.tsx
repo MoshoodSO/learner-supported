@@ -3,9 +3,10 @@ import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanst
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { meQuery, partnersQuery, settingsQuery, staffNamesQuery } from "@/lib/session";
-import { isOverdue, type CaseOutcome, type UpdateAction } from "@/lib/case-logic";
+import { meQuery, partnersQuery, settingsQuery, staffNamesQuery, studentNamesQuery } from "@/lib/session";
+import { canSeeStudentName, isOverdue, type CaseOutcome, type UpdateAction } from "@/lib/case-logic";
 import { OUTCOMES, REFERRAL_SERVICES, UPDATE_ACTIONS, outcomeLabel, updateActionLabel, warningSignLabel } from "@/lib/constants";
+import { StudentDetail } from "@/components/student-detail";
 import { OverdueBadge, PriorityBadge, StatusBadge } from "@/components/case-badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +38,7 @@ function CaseDetail() {
   const qc = useQueryClient();
   const { data: { c, updates } } = useSuspenseQuery(caseQuery(caseId));
   const { data: me } = useSuspenseQuery(meQuery);
+  const { data: studentNames } = useSuspenseQuery(studentNamesQuery);
   const { data: partners } = useSuspenseQuery(partnersQuery);
   const { data: limits } = useSuspenseQuery(settingsQuery);
   const ids = c ? [c.flagged_by, c.assigned_to, ...updates.map((u) => u.author)].filter(Boolean) as string[] : [];
