@@ -17,6 +17,19 @@ export type UpdateAction =
 
 export type AppRole = "teacher" | "school_admin" | "social_worker" | "team_admin";
 
+/**
+ * The student name is private: only teachers and VP Academics of the student's
+ * school, plus the programme team admin, may see it. Everyone else — including
+ * social workers and other schools — works with the case/student code only.
+ */
+export function canSeeStudentName(
+  me: { role: AppRole; schoolId: string | null } | null | undefined,
+): boolean {
+  if (!me) return false;
+  if (me.role === "team_admin") return true;
+  return (me.role === "teacher" || me.role === "school_admin") && me.schoolId != null;
+}
+
 /** The code is the credential: sign-in email is derived, never looked up. */
 export function codeToAuthEmail(code: string): string {
   return `${code.trim().toLowerCase()}@watchman.local`;
