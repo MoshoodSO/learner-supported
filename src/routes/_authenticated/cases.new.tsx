@@ -22,6 +22,7 @@ function NewCase() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [code, setCode] = useState(me?.schoolNumber ? `${me.schoolNumber}-` : "");
+  const [name, setName] = useState("");
   const [cls, setCls] = useState<string>("SS1");
   const [gender, setGender] = useState<string>("Female");
   const [signs, setSigns] = useState<string[]>([]);
@@ -43,6 +44,7 @@ function NewCase() {
     const c = code.trim().toUpperCase();
     const codeErr = studentCodeError(c, me!.schoolNumber!);
     if (codeErr) return setErr(codeErr);
+    if (!name.trim()) return setErr("Enter the student's name.");
     if (!signs.length) return setErr("Pick at least one warning sign.");
     setBusy(true);
     const { data: existing } = await supabase.rpc("find_open_case", { _school: me!.schoolId!, _code: c });
