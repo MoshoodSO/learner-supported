@@ -107,7 +107,7 @@ function CaseDetail() {
                 {c.student_code}
                 {canSeeStudentName(me) && (
                   studentNames[c.id]
-                    ? <div className="mt-0.5"><StudentDetail name={studentNames[c.id]} code={c.student_code} cls={c.student_class} gender={c.gender} className="text-sm" /></div>
+                    ? <div className="mt-0.5"><StudentDetail name={studentNames[c.id]!} code={c.student_code} cls={c.student_class} gender={c.gender} className="text-sm" /></div>
                     : <div className="mt-0.5 text-xs font-normal text-muted-foreground">Name not recorded</div>
                 )}
               </dd></div>

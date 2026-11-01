@@ -60,7 +60,7 @@ function CaseList() {
                   {c.student_code} <span className="text-muted-foreground">· {c.gender}</span>
                   {canSeeName && studentNames[c.id] && (
                     <div className="mt-0.5 text-xs text-muted-foreground">
-                      <StudentDetail name={studentNames[c.id]} code={c.student_code} cls={c.student_class} gender={c.gender} />
+                      <StudentDetail name={studentNames[c.id]!} code={c.student_code} cls={c.student_class} gender={c.gender} />
                     </div>
                   )}
                 </td>
