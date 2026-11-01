@@ -1,8 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { casesQuery, schoolsQuery, settingsQuery } from "@/lib/session";
-import { isOverdue, type CaseStatus } from "@/lib/case-logic";
+import { casesQuery, meQuery, schoolsQuery, settingsQuery, studentNamesQuery } from "@/lib/session";
+import { canSeeStudentName, isOverdue, type CaseStatus } from "@/lib/case-logic";
 import { OverdueBadge, PriorityBadge, StatusBadge } from "@/components/case-badges";
+import { StudentDetail } from "@/components/student-detail";
 import { STATUSES, warningSignLabel } from "@/lib/constants";
 import { Input } from "@/components/ui/input";
 
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/cases/")({
     overdue: s["overdue"] === true || s["overdue"] === "true" ? true : undefined,
   }),
   head: () => ({ meta: [{ title: "Cases — Watchman" }, { name: "description", content: "All flagged student cases." }, { property: "og:title", content: "Cases — Watchman" }, { property: "og:description", content: "All flagged student cases." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(casesQuery), context.queryClient.ensureQueryData(settingsQuery), context.queryClient.ensureQueryData(schoolsQuery)]),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(casesQuery), context.queryClient.ensureQueryData(settingsQuery), context.queryClient.ensureQueryData(schoolsQuery), context.queryClient.ensureQueryData(studentNamesQuery)]),
   component: CaseList,
 });
 
