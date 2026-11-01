@@ -71,3 +71,12 @@ export const staffNamesQuery = (ids: string[]) =>
       return Object.fromEntries((data ?? []).map((p) => [p.id, p.full_name])) as Record<string, string>;
     },
   });
+
+/** Private student names; the database only returns rows this user may see. */
+export const studentNamesQuery = queryOptions({
+  queryKey: ["student-names"],
+  queryFn: async () => {
+    const { data } = await supabase.from("case_student_names").select("case_id, full_name");
+    return Object.fromEntries((data ?? []).map((n) => [n.case_id, n.full_name])) as Record<string, string>;
+  },
+});

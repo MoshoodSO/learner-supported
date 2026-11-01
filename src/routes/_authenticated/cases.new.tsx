@@ -22,6 +22,7 @@ function NewCase() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [code, setCode] = useState(me?.schoolNumber ? `${me.schoolNumber}-` : "");
+  const [name, setName] = useState("");
   const [cls, setCls] = useState<string>("SS1");
   const [gender, setGender] = useState<string>("Female");
   const [signs, setSigns] = useState<string[]>([]);
@@ -43,6 +44,7 @@ function NewCase() {
     const c = code.trim().toUpperCase();
     const codeErr = studentCodeError(c, me!.schoolNumber!);
     if (codeErr) return setErr(codeErr);
+    if (!name.trim()) return setErr("Enter the student's name.");
     if (!signs.length) return setErr("Pick at least one warning sign.");
     setBusy(true);
     const { data: existing } = await supabase.rpc("find_open_case", { _school: me!.schoolId!, _code: c });
@@ -55,8 +57,13 @@ function NewCase() {
     }).select("id, case_number").single();
     setBusy(false);
     if (error) return setErr(error.message);
+    const { error: nameError } = await supabase.from("case_student_names").insert({
+      case_id: data.id, school_id: me!.schoolId!, full_name: name.trim(),
+    });
+    if (nameError) toast.error(`Case ${data.case_number} was created, but the student name could not be saved: ${nameError.message}`);
     await qc.invalidateQueries({ queryKey: ["cases"] });
-    toast.success(`Case ${data.case_number} created`);
+    await qc.invalidateQueries({ queryKey: ["student-names"] });
+    if (!nameError) toast.success(`Case ${data.case_number} created`);
     navigate({ to: "/cases/$caseId", params: { caseId: data.id } });
   }
 
@@ -69,6 +76,11 @@ function NewCase() {
       </div>
       <div className="grid gap-4 rounded-xl border border-border bg-card p-6 sm:grid-cols-3">
         <div className="space-y-2 sm:col-span-3"><Label>Student code</Label><Input value={code} onChange={(e) => setCode(e.target.value)} placeholder={`${me.schoolNumber}-SS2-017`} className="uppercase" /></div>
+        <div className="space-y-2 sm:col-span-3">
+          <Label>Student name (private)</Label>
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" />
+          <p className="text-xs text-muted-foreground">Only teachers, VP Academics of this school and the programme admin can see the name. Everyone else works with the case code only.</p>
+        </div>
         <div className="space-y-2"><Label>Class</Label><select className={sel} value={cls} onChange={(e) => setCls(e.target.value)}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select></div>
         <div className="space-y-2"><Label>Gender</Label><select className={sel} value={gender} onChange={(e) => setGender(e.target.value)}>{GENDERS.map((g) => <option key={g}>{g}</option>)}</select></div>
         <div className="space-y-2"><Label>Attendance % (optional)</Label><Input type="number" min={0} max={100} value={attendance} onChange={(e) => setAttendance(e.target.value)} /></div>

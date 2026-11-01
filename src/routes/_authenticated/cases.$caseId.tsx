@@ -3,9 +3,10 @@ import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanst
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { meQuery, partnersQuery, settingsQuery, staffNamesQuery } from "@/lib/session";
-import { isOverdue, type CaseOutcome, type UpdateAction } from "@/lib/case-logic";
+import { meQuery, partnersQuery, settingsQuery, staffNamesQuery, studentNamesQuery } from "@/lib/session";
+import { canSeeStudentName, isOverdue, type CaseOutcome, type UpdateAction } from "@/lib/case-logic";
 import { OUTCOMES, REFERRAL_SERVICES, UPDATE_ACTIONS, outcomeLabel, updateActionLabel, warningSignLabel } from "@/lib/constants";
+import { StudentDetail } from "@/components/student-detail";
 import { OverdueBadge, PriorityBadge, StatusBadge } from "@/components/case-badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +25,7 @@ const caseQuery = (id: string) => queryOptions({
 
 export const Route = createFileRoute("/_authenticated/cases/$caseId")({
   head: () => ({ meta: [{ title: "Case details — Watchman" }, { name: "description", content: "Case follow-up, referral and outcome." }, { property: "og:title", content: "Case details — Watchman" }, { property: "og:description", content: "Case follow-up, referral and outcome." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  loader: ({ context, params }) => Promise.all([context.queryClient.ensureQueryData(caseQuery(params.caseId)), context.queryClient.ensureQueryData(partnersQuery), context.queryClient.ensureQueryData(settingsQuery)]),
+  loader: ({ context, params }) => Promise.all([context.queryClient.ensureQueryData(caseQuery(params.caseId)), context.queryClient.ensureQueryData(partnersQuery), context.queryClient.ensureQueryData(settingsQuery), context.queryClient.ensureQueryData(studentNamesQuery)]),
   component: CaseDetail,
   errorComponent: ({ error }) => <p className="text-destructive">{(error as Error).message}</p>,
   notFoundComponent: () => <p>Case not found.</p>,
@@ -37,6 +38,7 @@ function CaseDetail() {
   const qc = useQueryClient();
   const { data: { c, updates } } = useSuspenseQuery(caseQuery(caseId));
   const { data: me } = useSuspenseQuery(meQuery);
+  const { data: studentNames } = useSuspenseQuery(studentNamesQuery);
   const { data: partners } = useSuspenseQuery(partnersQuery);
   const { data: limits } = useSuspenseQuery(settingsQuery);
   const ids = c ? [c.flagged_by, c.assigned_to, ...updates.map((u) => u.author)].filter(Boolean) as string[] : [];
@@ -101,7 +103,14 @@ function CaseDetail() {
         <div className="space-y-6 lg:col-span-2">
           <section className="rounded-xl border border-border bg-card p-6">
             <dl className="grid gap-4 text-sm sm:grid-cols-3">
-              <div><dt className="text-muted-foreground">Student</dt><dd className="font-medium">{c.student_code}</dd></div>
+              <div><dt className="text-muted-foreground">Student</dt><dd className="font-medium">
+                {c.student_code}
+                {canSeeStudentName(me) && (
+                  studentNames[c.id]
+                    ? <div className="mt-0.5"><StudentDetail name={studentNames[c.id]!} code={c.student_code} cls={c.student_class} gender={c.gender} className="text-sm" /></div>
+                    : <div className="mt-0.5 text-xs font-normal text-muted-foreground">Name not recorded</div>
+                )}
+              </dd></div>
               <div><dt className="text-muted-foreground">Class · Gender</dt><dd className="font-medium">{c.student_class} · {c.gender}</dd></div>
               <div><dt className="text-muted-foreground">Flagged by</dt><dd className="font-medium">{names[c.flagged_by] ?? "—"} · {new Date(c.created_at).toLocaleDateString()}</dd></div>
               <div><dt className="text-muted-foreground">Attendance before</dt><dd className="font-medium">{c.attendance_before ?? "—"}{c.attendance_before != null && "%"}</dd></div>

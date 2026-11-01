@@ -1,8 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { casesQuery, schoolsQuery, settingsQuery } from "@/lib/session";
-import { isOverdue, type CaseStatus } from "@/lib/case-logic";
+import { casesQuery, meQuery, schoolsQuery, settingsQuery, studentNamesQuery } from "@/lib/session";
+import { canSeeStudentName, isOverdue, type CaseStatus } from "@/lib/case-logic";
 import { OverdueBadge, PriorityBadge, StatusBadge } from "@/components/case-badges";
+import { StudentDetail } from "@/components/student-detail";
 import { STATUSES, warningSignLabel } from "@/lib/constants";
 import { Input } from "@/components/ui/input";
 
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/cases/")({
     overdue: s["overdue"] === true || s["overdue"] === "true" ? true : undefined,
   }),
   head: () => ({ meta: [{ title: "Cases — Watchman" }, { name: "description", content: "All flagged student cases." }, { property: "og:title", content: "Cases — Watchman" }, { property: "og:description", content: "All flagged student cases." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(casesQuery), context.queryClient.ensureQueryData(settingsQuery), context.queryClient.ensureQueryData(schoolsQuery)]),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(casesQuery), context.queryClient.ensureQueryData(settingsQuery), context.queryClient.ensureQueryData(schoolsQuery), context.queryClient.ensureQueryData(studentNamesQuery)]),
   component: CaseList,
 });
 
@@ -25,6 +26,9 @@ function CaseList() {
   const { data: cases } = useSuspenseQuery(casesQuery);
   const { data: limits } = useSuspenseQuery(settingsQuery);
   const { data: schools } = useSuspenseQuery(schoolsQuery);
+  const { data: me } = useSuspenseQuery(meQuery);
+  const { data: studentNames } = useSuspenseQuery(studentNamesQuery);
+  const canSeeName = canSeeStudentName(me);
   const q = (search.q ?? "").toLowerCase();
   const rows = cases.filter((c) =>
     (!search.status || c.status === search.status) &&
@@ -52,7 +56,14 @@ function CaseList() {
             {rows.map((c) => (
               <tr key={c.id} className="hover:bg-secondary/40">
                 <td className="p-3"><Link to="/cases/$caseId" params={{ caseId: c.id }} className="font-medium text-primary hover:underline">{c.case_number}</Link></td>
-                <td className="p-3">{c.student_code} <span className="text-muted-foreground">· {c.gender}</span></td>
+                <td className="p-3">
+                  {c.student_code} <span className="text-muted-foreground">· {c.gender}</span>
+                  {canSeeName && studentNames[c.id] && (
+                    <div className="mt-0.5 text-xs text-muted-foreground">
+                      <StudentDetail name={studentNames[c.id]!} code={c.student_code} cls={c.student_class} gender={c.gender} />
+                    </div>
+                  )}
+                </td>
                 <td className="p-3 text-muted-foreground">{schools.find((s) => s.id === c.school_id)?.school_number}</td>
                 <td className="p-3 text-muted-foreground">{(c.warning_signs as string[]).map(warningSignLabel).join(", ")}</td>
                 <td className="p-3"><PriorityBadge priority={c.priority} /></td>
