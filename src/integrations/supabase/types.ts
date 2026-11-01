@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      case_student_names: {
+        Row: {
+          case_id: string
+          created_at: string
+          full_name: string
+          school_id: string
+        }
+        Insert: {
+          case_id: string
+          created_at?: string
+          full_name: string
+          school_id: string
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          full_name?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_student_names_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: true
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_student_names_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       case_updates: {
         Row: {
           action: Database["public"]["Enums"]["update_action"]
