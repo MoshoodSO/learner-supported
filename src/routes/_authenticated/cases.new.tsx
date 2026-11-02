@@ -72,7 +72,7 @@ function NewCase() {
     <form onSubmit={submit} className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="heading-display text-4xl text-foreground">Flag a student</h1>
-        <p className="text-muted-foreground">Takes about two minutes. Use the student code only — never the name.</p>
+        <p className="text-muted-foreground">Takes about two minutes. The name you enter stays private — everyone else works with the case code only.</p>
       </div>
       <div className="grid gap-4 rounded-xl border border-border bg-card p-6 sm:grid-cols-3">
         <div className="space-y-2 sm:col-span-3"><Label>Student code</Label><Input value={code} onChange={(e) => setCode(e.target.value)} placeholder={`${me.schoolNumber}-SS2-017`} className="uppercase" /></div>
