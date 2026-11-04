@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canSeeStudentName } from "@/lib/case-logic";
+import { canFullyManageCase, canSeeStudentName } from "@/lib/case-logic";
 
 describe("Student name visibility", () => {
   const schoolId = "school-1";
