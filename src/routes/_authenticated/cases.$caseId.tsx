@@ -283,6 +283,8 @@ function CaseDetail() {
               <Input type="number" min={0} max={100} value={attAfter} onChange={(e) => setAttAfter(e.target.value)} />
               <Button onClick={resolve} disabled={busy}>Mark resolved</Button>
             </section>
+            </>
+            )}
           </aside>
         )}
       </div>
