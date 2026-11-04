@@ -30,6 +30,17 @@ export function canSeeStudentName(
   return (me.role === "teacher" || me.role === "school_admin") && me.schoolId != null;
 }
 
+/**
+ * Teachers and VP Academics have full control over cases for their school:
+ * create, edit and delete. Everyone else keeps their narrower rights.
+ */
+export function canFullyManageCase(
+  me: { role: AppRole; schoolId: string | null } | null | undefined,
+): boolean {
+  if (!me) return false;
+  return (me.role === "teacher" || me.role === "school_admin") && me.schoolId != null;
+}
+
 /** The code is the credential: sign-in email is derived, never looked up. */
 export function codeToAuthEmail(code: string): string {
   return `${code.trim().toLowerCase()}@watchman.local`;

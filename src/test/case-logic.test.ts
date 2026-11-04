@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { canSeeStudentName } from "@/lib/case-logic";
+import { canFullyManageCase, canSeeStudentName } from "@/lib/case-logic";
+
+describe("Full case management (edit and delete)", () => {
+  const schoolId = "school-1";
+
+  it("grants teachers and VP Academics of the school full access", () => {
+    expect(canFullyManageCase({ role: "teacher", schoolId })).toBe(true);
+    expect(canFullyManageCase({ role: "school_admin", schoolId })).toBe(true);
+  });
+
+  it("denies social workers, the programme admin and signed-out visitors", () => {
+    expect(canFullyManageCase({ role: "social_worker", schoolId })).toBe(false);
+    expect(canFullyManageCase({ role: "team_admin", schoolId: null })).toBe(false);
+    expect(canFullyManageCase(null)).toBe(false);
+  });
+});
 
 describe("Student name visibility", () => {
   const schoolId = "school-1";
