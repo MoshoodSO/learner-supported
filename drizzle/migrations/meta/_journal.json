@@ -8,6 +8,13 @@
       "when": 1793518602246,
       "tag": "0000_add_private_student_names",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793787539275,
+      "tag": "0001_allow_teachers_vp_delete_cases",
+      "breakpoints": true
     }
   ]
 }

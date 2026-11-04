@@ -365,6 +365,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      delete_case: { Args: { p_case_id: string }; Returns: undefined }
       find_open_case: {
         Args: { _code: string; _school: string }
         Returns: {
