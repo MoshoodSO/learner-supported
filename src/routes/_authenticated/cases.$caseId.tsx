@@ -259,7 +259,7 @@ function CaseDetail() {
           <aside className="space-y-6">
             {canFullyManageCase(me) && <EditCaseSection c={c} me={me} name={studentNames[c.id]} />}
             {canManage && open && (
-          <aside className="space-y-6">
+            <>
             <section className="space-y-2 rounded-xl border border-border bg-card p-6">
               <h2 className="font-semibold">Assign social worker</h2>
               <select className={sel} value={c.assigned_to ?? ""} onChange={(e) => assign(e.target.value)} disabled={busy}>
