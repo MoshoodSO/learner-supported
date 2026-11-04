@@ -1,12 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery, partnersQuery, settingsQuery, staffNamesQuery, studentNamesQuery } from "@/lib/session";
-import { canSeeStudentName, isOverdue, type CaseOutcome, type UpdateAction } from "@/lib/case-logic";
-import { OUTCOMES, REFERRAL_SERVICES, UPDATE_ACTIONS, outcomeLabel, updateActionLabel, warningSignLabel } from "@/lib/constants";
+import { canFullyManageCase, canSeeStudentName, effectivePriority, isOverdue, type CaseOutcome, type CasePriority, type UpdateAction } from "@/lib/case-logic";
+import { ATTENDANCE_PROMPT_BELOW, CLASSES, GENDERS, OUTCOMES, PRIORITIES, REFERRAL_SERVICES, UPDATE_ACTIONS, WARNING_SIGNS, outcomeLabel, updateActionLabel, warningSignLabel } from "@/lib/constants";
 import { StudentDetail } from "@/components/student-detail";
+import type { Me } from "@/lib/session";
+import type { Database } from "@/integrations/supabase/types";
 import { OverdueBadge, PriorityBadge, StatusBadge } from "@/components/case-badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
