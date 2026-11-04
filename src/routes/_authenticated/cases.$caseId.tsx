@@ -35,6 +35,116 @@ export const Route = createFileRoute("/_authenticated/cases/$caseId")({
 
 const sel = "h-9 w-full rounded-md border border-input bg-background px-3 text-sm";
 
+type CaseRow = Database["public"]["Tables"]["cases"]["Row"];
+
+/** Teachers and VP Academics can edit every detail of the case and delete it. */
+function EditCaseSection({ c, me, name }: { c: CaseRow; me: Me; name: string | undefined }) {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const [editing, setEditing] = useState(false);
+  const [nameVal, setNameVal] = useState(name ?? "");
+  const [cls, setCls] = useState(c.student_class);
+  const [gender, setGender] = useState(c.gender);
+  const [signs, setSigns] = useState<string[]>((c.warning_signs as string[]) ?? []);
+  const [sensitive, setSensitive] = useState(c.sensitive_concern);
+  const [priority, setPriority] = useState<CasePriority>(c.priority);
+  const [attendance, setAttendance] = useState(c.attendance_before != null ? String(c.attendance_before) : "");
+  const [desc, setDesc] = useState(c.description);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    setBusy(true);
+    const { error } = await supabase.from("cases").update({
+      student_class: cls, gender, warning_signs: signs, sensitive_concern: sensitive,
+      priority: effectivePriority(priority, sensitive),
+      attendance_before: attendance ? Number(attendance) : null,
+      description: desc.trim(), last_updated_by: me.id, updated_at: new Date().toISOString(),
+    }).eq("id", c.id);
+    let nameErr: string | null = null;
+    if (!error && nameVal.trim()) {
+      const { data: existing } = await supabase.from("case_student_names").select("case_id").eq("case_id", c.id).maybeSingle();
+      const r = existing
+        ? await supabase.from("case_student_names").update({ full_name: nameVal.trim() }).eq("case_id", c.id)
+        : await supabase.from("case_student_names").insert({ case_id: c.id, school_id: c.school_id, full_name: nameVal.trim() });
+      nameErr = r.error?.message ?? null;
+    }
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    if (nameErr) return toast.error(`Case saved, but the student name could not be updated: ${nameErr}`);
+    toast.success("Case updated");
+    setEditing(false);
+    await qc.invalidateQueries({ queryKey: ["cases"] });
+    await qc.invalidateQueries({ queryKey: ["student-names"] });
+  }
+
+  async function remove() {
+    setBusy(true);
+    const { error } = await supabase.rpc("delete_case", { p_case_id: c.id });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("Case deleted");
+    await qc.invalidateQueries({ queryKey: ["cases"] });
+    await qc.invalidateQueries({ queryKey: ["student-names"] });
+    navigate({ to: "/cases" });
+  }
+
+  if (!editing) return (
+    <section className="space-y-2 rounded-xl border border-border bg-card p-6">
+      <h2 className="font-semibold">Edit case</h2>
+      <p className="text-xs text-muted-foreground">Update the details, the private name, or remove this case entirely.</p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => setEditing(true)}>Edit details</Button>
+        {confirming ? (
+          <>
+            <Button variant="destructive" onClick={remove} disabled={busy}>{busy ? "Deleting…" : "Confirm delete"}</Button>
+            <Button variant="ghost" onClick={() => setConfirming(false)} disabled={busy}>Cancel</Button>
+          </>
+        ) : (
+          <Button variant="ghost" className="text-destructive" onClick={() => setConfirming(true)}>Delete case…</Button>
+        )}
+      </div>
+      {confirming && <p className="text-xs text-priority-high-foreground">Deleting permanently removes this case, its follow-up record and the private student name.</p>}
+    </section>
+  );
+
+  return (
+    <section className="space-y-3 rounded-xl border border-border bg-card p-6">
+      <h2 className="font-semibold">Edit case</h2>
+      <div className="space-y-2">
+        <Label>Student name (private)</Label>
+        <Input value={nameVal} onChange={(e) => setNameVal(e.target.value)} placeholder="Full name" />
+        <p className="text-xs text-muted-foreground">The case code cannot be changed. Only teachers, VP Academics of this school and the programme admin can see the name.</p>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-3">
+        <div className="space-y-2"><Label>Class</Label><select className={sel} value={cls} onChange={(e) => setCls(e.target.value)}>{CLASSES.map((x) => <option key={x}>{x}</option>)}</select></div>
+        <div className="space-y-2"><Label>Gender</Label><select className={sel} value={gender} onChange={(e) => setGender(e.target.value)}>{GENDERS.map((g) => <option key={g}>{g}</option>)}</select></div>
+        <div className="space-y-2"><Label>Attendance %</Label><Input type="number" min={0} max={100} value={attendance} onChange={(e) => setAttendance(e.target.value)} /></div>
+      </div>
+      {attendance && Number(attendance) < ATTENDANCE_PROMPT_BELOW && <p className="text-xs text-priority-medium-foreground">Attendance below {ATTENDANCE_PROMPT_BELOW}% — consider adding "Absenteeism" as a sign.</p>}
+      <Label>Warning signs</Label>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {WARNING_SIGNS.map((s) => (
+          <label key={s.value} className="flex items-center gap-2 text-sm">
+            <Checkbox checked={signs.includes(s.value)} onCheckedChange={(v) => setSigns((p) => (v ? [...p, s.value] : p.filter((x) => x !== s.value)))} />{s.label}
+          </label>
+        ))}
+      </div>
+      <label className="flex items-center gap-2 rounded-md bg-priority-high-soft p-3 text-sm text-priority-high-foreground">
+        <Checkbox checked={sensitive} onCheckedChange={(v) => setSensitive(!!v)} /> Sensitive concern — always high priority
+      </label>
+      <div className="space-y-2"><Label>Priority</Label>
+        <div className="flex gap-2">{PRIORITIES.map((p) => <Button key={p.value} type="button" size="sm" variant={effectivePriority(priority, sensitive) === p.value ? "default" : "outline"} disabled={sensitive} onClick={() => setPriority(p.value)}>{p.label}</Button>)}</div>
+      </div>
+      <div className="space-y-2"><Label>What have you noticed?</Label><Textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={3} /></div>
+      <div className="flex gap-2">
+        <Button onClick={save} disabled={busy}>{busy ? "Saving…" : "Save changes"}</Button>
+        <Button variant="ghost" onClick={() => setEditing(false)} disabled={busy}>Cancel</Button>
+      </div>
+    </section>
+  );
+}
+
 function CaseDetail() {
   const { caseId } = Route.useParams();
   const qc = useQueryClient();
