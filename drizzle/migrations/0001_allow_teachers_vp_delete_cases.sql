@@ -2,6 +2,7 @@
 -- Children (private student name, follow-up updates) are removed with the case
 -- through the security-definer function below, since the Data API has no
 -- delete path on those tables.
+-- only teachers and VP academics can edit
 
 DROP POLICY IF EXISTS "teachers and VP of the school can delete cases" ON public.cases;
 CREATE POLICY "teachers and VP of the school can delete cases"
