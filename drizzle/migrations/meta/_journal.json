@@ -15,6 +15,13 @@
       "when": 1793787539275,
       "tag": "0001_allow_teachers_vp_delete_cases",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793953302158,
+      "tag": "0002_restrict_case_assignment_and_referrals",
+      "breakpoints": true
     }
   ]
 }
