@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery, partnersQuery, settingsQuery, staffNamesQuery, studentNamesQuery } from "@/lib/session";
-import { canFullyManageCase, canSeeStudentName, effectivePriority, isOverdue, type CaseOutcome, type CasePriority, type UpdateAction } from "@/lib/case-logic";
+import { canAssignSocialWorker, canFullyManageCase, canReferToPartner, canSeeStudentName, effectivePriority, isOverdue, type CaseOutcome, type CasePriority, type UpdateAction } from "@/lib/case-logic";
 import { ATTENDANCE_PROMPT_BELOW, CLASSES, GENDERS, OUTCOMES, PRIORITIES, REFERRAL_SERVICES, UPDATE_ACTIONS, WARNING_SIGNS, outcomeLabel, updateActionLabel, warningSignLabel } from "@/lib/constants";
 import { StudentDetail } from "@/components/student-detail";
 import type { Me } from "@/lib/session";
@@ -71,8 +71,14 @@ function EditCaseSection({ c, me, name }: { c: CaseRow; me: Me; name: string | u
       nameErr = r.error?.message ?? null;
     }
     setBusy(false);
-    if (error) return toast.error(error.message);
-    if (nameErr) return toast.error(`Case saved, but the student name could not be updated: ${nameErr}`);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    if (nameErr) {
+      toast.error(`Case saved, but the student name could not be updated: ${nameErr}`);
+      return;
+    }
     toast.success("Case updated");
     setEditing(false);
     await qc.invalidateQueries({ queryKey: ["cases"] });
@@ -83,7 +89,10 @@ function EditCaseSection({ c, me, name }: { c: CaseRow; me: Me; name: string | u
     setBusy(true);
     const { error } = await supabase.rpc("delete_case", { p_case_id: c.id });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Case deleted");
     await qc.invalidateQueries({ queryKey: ["cases"] });
     await qc.invalidateQueries({ queryKey: ["student-names"] });
@@ -156,7 +165,20 @@ function CaseDetail() {
   const { data: limits } = useSuspenseQuery(settingsQuery);
   const ids = c ? [c.flagged_by, c.assigned_to, ...updates.map((u) => u.author)].filter(Boolean) as string[] : [];
   const { data: names = {} } = useQuery(staffNamesQuery([...new Set(ids)]));
-  const { data: staff = [] } = useQuery({ queryKey: ["school_staff"], queryFn: async () => (await supabase.rpc("school_staff")).data ?? [] });
+  const { data: staff = [] } = useQuery({
+    queryKey: ["assignable_social_workers", me?.id],
+    queryFn: async () => {
+      if (!canAssignSocialWorker(me?.role)) return [];
+      const [{ data: profiles, error: profileError }, { data: roles, error: rolesError }] = await Promise.all([
+        supabase.from("profiles").select("id, full_name").eq("active", true),
+        supabase.from("user_roles").select("user_id").eq("role", "social_worker"),
+      ]);
+      if (profileError) throw profileError;
+      if (rolesError) throw rolesError;
+      const socialWorkerIds = new Set((roles ?? []).map((role) => role.user_id));
+      return (profiles ?? []).filter((profile) => socialWorkerIds.has(profile.id));
+    },
+  });
 
   const [action, setAction] = useState<UpdateAction>("student_meeting");
   const [notes, setNotes] = useState("");
@@ -169,6 +191,8 @@ function CaseDetail() {
 
   if (!c || !me) return <p className="text-muted-foreground">Case not found or you don't have access.</p>;
   const canManage = me.role !== "teacher";
+  const canAssign = canAssignSocialWorker(me.role);
+  const canRefer = canReferToPartner(me.role);
   const open = c.status !== "resolved";
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["cases"] })]);
 
@@ -200,7 +224,7 @@ function CaseDetail() {
   const resolve = () => run(async () => supabase.from("cases").update({ status: "resolved", outcome, attendance_after: attAfter ? Number(attAfter) : null, date_resolved: new Date().toISOString(), last_updated_by: me.id, updated_at: new Date().toISOString() }).eq("id", c.id), "Case resolved");
 
   const partnerName = partners.find((p) => p.id === c.referral_partner_id)?.name;
-  const workers = staff.filter((s) => s.role === "social_worker" || s.role === "school_admin");
+  const workers = staff;
 
   return (
     <div className="space-y-6">
@@ -261,6 +285,7 @@ function CaseDetail() {
             {canFullyManageCase(me) && <EditCaseSection c={c} me={me} name={studentNames[c.id]} />}
             {canManage && open && (
             <>
+            {canAssign && (
             <section className="space-y-2 rounded-xl border border-border bg-card p-6">
               <h2 className="font-semibold">Assign social worker</h2>
               <select className={sel} value={c.assigned_to ?? ""} onChange={(e) => assign(e.target.value)} disabled={busy}>
@@ -268,6 +293,8 @@ function CaseDetail() {
                 {workers.map((w) => <option key={w.id} value={w.id}>{w.full_name}</option>)}
               </select>
             </section>
+            )}
+            {canRefer && (
             <section className="space-y-2 rounded-xl border border-border bg-card p-6">
               <h2 className="font-semibold">Refer to partner</h2>
               <Label>Service</Label>
@@ -277,6 +304,7 @@ function CaseDetail() {
               <Textarea rows={2} placeholder="Referral notes" value={refNotes} onChange={(e) => setRefNotes(e.target.value)} />
               <Button variant="outline" onClick={refer} disabled={busy}>Refer case</Button>
             </section>
+            )}
             <section className="space-y-2 rounded-xl border border-border bg-card p-6">
               <h2 className="font-semibold">Resolve case</h2>
               <select className={sel} value={outcome} onChange={(e) => setOutcome(e.target.value as CaseOutcome)}>{OUTCOMES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>

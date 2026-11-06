@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canFullyManageCase, canSeeStudentName } from "@/lib/case-logic";
+import { canAssignSocialWorker, canFullyManageCase, canReferToPartner, canSeeStudentName } from "@/lib/case-logic";
 
 describe("Full case management (edit and delete)", () => {
   const schoolId = "school-1";
@@ -13,6 +13,24 @@ describe("Full case management (edit and delete)", () => {
     expect(canFullyManageCase({ role: "social_worker", schoolId })).toBe(false);
     expect(canFullyManageCase({ role: "team_admin", schoolId: null })).toBe(false);
     expect(canFullyManageCase(null)).toBe(false);
+  });
+});
+
+describe("Case workflow permissions", () => {
+  it("allows only the programme team admin to assign social workers", () => {
+    expect(canAssignSocialWorker("team_admin")).toBe(true);
+    expect(canAssignSocialWorker("social_worker")).toBe(false);
+    expect(canAssignSocialWorker("school_admin")).toBe(false);
+    expect(canAssignSocialWorker("teacher")).toBe(false);
+    expect(canAssignSocialWorker(null)).toBe(false);
+  });
+
+  it("allows social workers and the programme team admin to refer cases", () => {
+    expect(canReferToPartner("social_worker")).toBe(true);
+    expect(canReferToPartner("team_admin")).toBe(true);
+    expect(canReferToPartner("school_admin")).toBe(false);
+    expect(canReferToPartner("teacher")).toBe(false);
+    expect(canReferToPartner(undefined)).toBe(false);
   });
 });
 

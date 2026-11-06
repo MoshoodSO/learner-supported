@@ -41,6 +41,16 @@ export function canFullyManageCase(
   return (me.role === "teacher" || me.role === "school_admin") && me.schoolId != null;
 }
 
+/** Only the programme team admin may assign a social worker to a case. */
+export function canAssignSocialWorker(role: AppRole | null | undefined): boolean {
+  return role === "team_admin";
+}
+
+/** Social workers and the programme team admin may refer a case to a partner. */
+export function canReferToPartner(role: AppRole | null | undefined): boolean {
+  return role === "social_worker" || role === "team_admin";
+}
+
 /** The code is the credential: sign-in email is derived, never looked up. */
 export function codeToAuthEmail(code: string): string {
   return `${code.trim().toLowerCase()}@watchman.local`;
