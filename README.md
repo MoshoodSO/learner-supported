@@ -151,6 +151,7 @@ bun run test
 
 Tests run in Vitest with a jsdom environment. Current coverage includes app route matching and case permission/business rules.
 
-## License
+<!-- ## License
 
 No license is currently specified in this repository, and no `LICENSE` file is present. Unless the project owner adds a license, the code remains under the default copyright terms and is not licensed for redistribution or reuse. Add a `LICENSE` file with the license selected by the project owner before distributing or reusing this project.
+-->
