@@ -4,3 +4,4 @@
 - [x] Build homepage, login, dashboard, cases, admin pages
 - [x] Restrict case assignments to team admins and referrals to social workers/team admins
 - [x] Fix pending case detail build errors and verify workflow permission tests
+- [ ] Let teachers and VP Academics mark a student as graduated, recording the case outcome securely
