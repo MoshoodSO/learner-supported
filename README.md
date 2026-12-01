@@ -33,24 +33,25 @@
 ## Project Structure
 
 ```text
-src/
-├── components/       Shared case components and Radix UI primitives
-├── hooks/            Reusable React hooks
-├── integrations/     Supabase browser/server clients and authentication middleware
-├── lib/              Case permissions, workflow rules, sessions, and admin functions
-├── routes/           TanStack file-based application routes
-├── test/             Vitest tests and test setup
-├── router.tsx        TanStack Router configuration
-└── server.ts         SSR error handling and server entry
-
-drizle/
-├── migrations/       PostgreSQL schema and security migrations
-└── schema.ts         Generated schema placeholder
-
-supabase/
-└── config.toml       Supabase project configuration
-
-public/               Static public assets
+learner-supported
+ ├── src/
+ |   ├── components/       Shared case components and Radix UI primitives
+ |   ├── hooks/            Reusable React hooks
+ |   ├── integrations/     Supabase browser/server clients and authentication middleware
+ |   ├── lib/              Case permissions, workflow rules, sessions, and admin functions
+ |   ├── routes/           TanStack file-based application routes
+ |   ├── test/             Vitest tests and test setup
+ |   ├── router.tsx        TanStack Router configuration
+ |   └── server.ts         SSR error handling and server entry
+    
+    drizle/
+    ├── migrations/       PostgreSQL schema and security migrations
+    └── schema.ts         Generated schema placeholder
+    
+    supabase/
+    └── config.toml       Supabase project configuration
+    
+    public/               Static public assets
 ```
 
 ## Requirements
