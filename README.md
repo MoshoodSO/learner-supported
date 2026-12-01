@@ -33,7 +33,7 @@
 ## Project Structure
 
 ```text
-learner-supported
+learner-supported/
  ├── src/
  |   ├── components/       Shared case components and Radix UI primitives
  |   ├── hooks/            Reusable React hooks
@@ -42,13 +42,11 @@ learner-supported
  |   ├── routes/           TanStack file-based application routes
  |   ├── test/             Vitest tests and test setup
  |   ├── router.tsx        TanStack Router configuration
- |   └── server.ts         SSR error handling and server entry
-    
-    drizle/
-    ├── migrations/       PostgreSQL schema and security migrations
-    └── schema.ts         Generated schema placeholder
-    
-    supabase/
+ |   └── server.ts         SSR error handling and server entry 
+ ├── drizle/
+ |   ├── migrations/       PostgreSQL schema and security migrations
+ |   └── schema.ts         Generated schema placeholder  
+ └── supabase/
     └── config.toml       Supabase project configuration
     
     public/               Static public assets
