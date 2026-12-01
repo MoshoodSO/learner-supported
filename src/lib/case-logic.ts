@@ -5,7 +5,7 @@
 
 export type CaseStatus = "flagged" | "in_follow_up" | "referred" | "resolved";
 export type CasePriority = "low" | "medium" | "high";
-export type CaseOutcome = "back_on_track" | "referred_handed_over" | "closed";
+export type CaseOutcome = "back_on_track" | "referred_handed_over" | "closed" | "graduated";
 export type UpdateAction =
   | "student_meeting"
   | "family_contact"
@@ -39,6 +39,13 @@ export function canFullyManageCase(
 ): boolean {
   if (!me) return false;
   return (me.role === "teacher" || me.role === "school_admin") && me.schoolId != null;
+}
+
+/** Only a teacher or VP Academics at the student's school may mark graduation. */
+export function canMarkStudentGraduated(
+  me: { role: AppRole; schoolId: string | null } | null | undefined,
+): boolean {
+  return canFullyManageCase(me);
 }
 
 /** Only the programme team admin may assign a social worker to a case. */

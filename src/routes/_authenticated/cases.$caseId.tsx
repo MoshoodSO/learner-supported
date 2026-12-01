@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery, partnersQuery, settingsQuery, staffNamesQuery, studentNamesQuery } from "@/lib/session";
-import { canAssignSocialWorker, canFullyManageCase, canReferToPartner, canSeeStudentName, effectivePriority, isOverdue, type CaseOutcome, type CasePriority, type UpdateAction } from "@/lib/case-logic";
+import { canAssignSocialWorker, canFullyManageCase, canMarkStudentGraduated, canReferToPartner, canSeeStudentName, effectivePriority, isOverdue, type CaseOutcome, type CasePriority, type UpdateAction } from "@/lib/case-logic";
 import { ATTENDANCE_PROMPT_BELOW, CLASSES, GENDERS, OUTCOMES, PRIORITIES, REFERRAL_SERVICES, UPDATE_ACTIONS, WARNING_SIGNS, outcomeLabel, updateActionLabel, warningSignLabel } from "@/lib/constants";
 import { StudentDetail } from "@/components/student-detail";
 import type { Me } from "@/lib/session";
@@ -52,6 +52,7 @@ function EditCaseSection({ c, me, name }: { c: CaseRow; me: Me; name: string | u
   const [attendance, setAttendance] = useState(c.attendance_before != null ? String(c.attendance_before) : "");
   const [desc, setDesc] = useState(c.description);
   const [confirming, setConfirming] = useState(false);
+  const [confirmingGraduation, setConfirmingGraduation] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function save() {
@@ -99,6 +100,26 @@ function EditCaseSection({ c, me, name }: { c: CaseRow; me: Me; name: string | u
     navigate({ to: "/cases" });
   }
 
+  async function markGraduated() {
+    setBusy(true);
+    const now = new Date().toISOString();
+    const { error } = await supabase.from("cases").update({
+      status: "resolved",
+      outcome: "graduated",
+      date_resolved: now,
+      last_updated_by: me.id,
+      updated_at: now,
+    }).eq("id", c.id);
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Student marked as graduated");
+    setConfirmingGraduation(false);
+    await qc.invalidateQueries({ queryKey: ["cases"] });
+  }
+
   if (!editing) return (
     <section className="space-y-2 rounded-xl border border-border bg-card p-6">
       <h2 className="font-semibold">Edit case</h2>
@@ -115,6 +136,21 @@ function EditCaseSection({ c, me, name }: { c: CaseRow; me: Me; name: string | u
         )}
       </div>
       {confirming && <p className="text-xs text-priority-high-foreground">Deleting permanently removes this case, its follow-up record and the private student name.</p>}
+      {c.status !== "resolved" && canMarkStudentGraduated(me) && (
+        <div className="space-y-2 border-t border-border pt-3">
+          {confirmingGraduation ? (
+            <>
+              <p className="text-sm text-muted-foreground">Mark this student as graduated and resolve the case?</p>
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={markGraduated} disabled={busy}>{busy ? "Saving…" : "Confirm graduation"}</Button>
+                <Button variant="ghost" onClick={() => setConfirmingGraduation(false)} disabled={busy}>Cancel</Button>
+              </div>
+            </>
+          ) : (
+            <Button variant="outline" onClick={() => setConfirmingGraduation(true)}>Mark student as graduated</Button>
+          )}
+        </div>
+      )}
     </section>
   );
 
@@ -307,7 +343,7 @@ function CaseDetail() {
             )}
             <section className="space-y-2 rounded-xl border border-border bg-card p-6">
               <h2 className="font-semibold">Resolve case</h2>
-              <select className={sel} value={outcome} onChange={(e) => setOutcome(e.target.value as CaseOutcome)}>{OUTCOMES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+              <select className={sel} value={outcome} onChange={(e) => setOutcome(e.target.value as CaseOutcome)}>{OUTCOMES.filter((o) => o.value !== "graduated").map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
               <Label>Attendance after (%)</Label>
               <Input type="number" min={0} max={100} value={attAfter} onChange={(e) => setAttAfter(e.target.value)} />
               <Button onClick={resolve} disabled={busy}>Mark resolved</Button>

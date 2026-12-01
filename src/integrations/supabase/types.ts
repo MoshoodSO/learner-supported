@@ -21,6 +21,7 @@ export type Database = {
           full_name: string
           school_id: string
         }
+        ComputedFields: never
         Insert: {
           case_id: string
           created_at?: string
@@ -59,6 +60,7 @@ export type Database = {
           id: string
           notes: string
         }
+        ComputedFields: never
         Insert: {
           action: Database["public"]["Enums"]["update_action"]
           author: string
@@ -120,8 +122,9 @@ export type Database = {
           student_class: string
           student_code: string
           updated_at: string
-          warning_signs: Json
+          warning_signs: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           attendance_after?: number | null
@@ -149,7 +152,7 @@ export type Database = {
           student_class: string
           student_code: string
           updated_at?: string
-          warning_signs?: Json
+          warning_signs?: NonNullable<Json>
         }
         Update: {
           assigned_to?: string | null
@@ -178,7 +181,7 @@ export type Database = {
           student_class?: string
           student_code?: string
           updated_at?: string
-          warning_signs?: Json
+          warning_signs?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -221,6 +224,7 @@ export type Database = {
           name: string
           service_type: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           contact_detail?: string | null
@@ -251,6 +255,7 @@ export type Database = {
           school_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_code: string
           active?: boolean
@@ -286,6 +291,7 @@ export type Database = {
           name: string
           school_number: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -307,6 +313,7 @@ export type Database = {
           overdue_days_other: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           overdue_days_high?: number
@@ -327,6 +334,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -382,7 +390,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      my_school: { Args: never; Returns: string }
+      my_school: { Args: Record<PropertyKey, never>; Returns: string }
       profile_basics: {
         Args: { _ids: string[] }
         Returns: {
@@ -393,7 +401,7 @@ export type Database = {
         }[]
       }
       school_staff: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           full_name: string
           id: string
@@ -403,7 +411,11 @@ export type Database = {
     }
     Enums: {
       app_role: "teacher" | "school_admin" | "social_worker" | "team_admin"
-      case_outcome: "back_on_track" | "referred_handed_over" | "closed"
+      case_outcome:
+        | "back_on_track"
+        | "referred_handed_over"
+        | "closed"
+        | "graduated"
       case_priority: "low" | "medium" | "high"
       case_status: "flagged" | "in_follow_up" | "referred" | "resolved"
       update_action:
@@ -542,7 +554,12 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["teacher", "school_admin", "social_worker", "team_admin"],
-      case_outcome: ["back_on_track", "referred_handed_over", "closed"],
+      case_outcome: [
+        "back_on_track",
+        "referred_handed_over",
+        "closed",
+        "graduated",
+      ],
       case_priority: ["low", "medium", "high"],
       case_status: ["flagged", "in_follow_up", "referred", "resolved"],
       update_action: [

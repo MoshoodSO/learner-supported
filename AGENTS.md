@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Enforce case assignment and referral permissions in a database trigger as well as the UI, so direct client updates cannot bypass role restrictions.
+- Store graduation as a dedicated case outcome and enforce teacher/VP school scope in the existing case trigger, so clients cannot bypass the permission.

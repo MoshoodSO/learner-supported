@@ -51,6 +51,7 @@ export function updateActionLabel(action: UpdateAction): string {
 }
 
 export const OUTCOMES: { value: CaseOutcome; label: string }[] = [
+  { value: "graduated", label: "Graduated" },
   { value: "back_on_track", label: "Back on track" },
   { value: "referred_handed_over", label: "Referred and handed over" },
   { value: "closed", label: "Closed" },
