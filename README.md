@@ -1,145 +1,169 @@
 # Watchman — Every Learner Supported
 
-Watchman is a privacy-conscious case-management platform for school dropout prevention. Teachers and school administrators flag early warning signs using student codes, social workers record follow-up, and programme administrators coordinate assignments and referrals to partner organisations.
+**Watchman** is a privacy-conscious case-management platform for school dropout prevention. Teachers and school administrators identify early warning signs using student codes, social workers manage follow-up, and programme administrators coordinate case assignments and referrals to trusted partner organisations.
 
-## Key features
+## Key Features
 
-- **Student case tracking:** Create and search cases, record warning signs, set priority, and follow each case through flagged, follow-up, referred, and resolved stages.
-- **Privacy-first records:** Cases use school-specific student codes. Student names are stored separately and shown only to authorised school staff and programme administrators.
-- **Role-based workflows:** Teachers and school administrators can flag and manage their school's cases; programme team admins assign social workers; social workers and team admins can refer cases to partners.
-- **Database-enforced permissions:** PostgreSQL trigger logic protects case assignments and referrals as well as the UI, so direct client writes cannot bypass those role restrictions.
-- **Follow-up timeline:** Record meetings, family contact, support, counselling, and notes against a case.
-- **Overdue monitoring and outcomes:** Dashboard metrics highlight idle cases, follow-up times, resolved outcomes, and attendance changes. Overdue thresholds are configurable.
-- **Programme administration:** Team admins can manage staff access codes, schools, partner organisations, and overdue settings.
-- **Authentication and server-side operations:** Supabase Auth powers staff sign-in; protected TanStack Start server functions handle administrative actions.
+- **Student case management** — Flag, search, prioritise, and track learner cases through identification, follow-up, referral, and resolution stages.
+- **Privacy-first identification** — Use school-specific student codes instead of relying on exposed names; sensitive student details remain visible only to authorised staff.
+- **Role-based workflows** — Support teachers, vice principals/school administrators, social workers, and programme team administrators with role-specific permissions.
+- **Database-enforced security** — PostgreSQL triggers restrict case assignments, partner referrals, school-scoped case management, and graduation outcomes, preventing direct client updates from bypassing UI restrictions.
+- **Follow-up timeline** — Record meetings, family contact, material support, counselling, referrals, and case notes.
+- **Outcome tracking** — Resolve cases with dedicated outcomes such as back on track, handed over, closed, or graduated.
+- **Overdue monitoring** — Surface inactive cases with configurable high-priority and general follow-up thresholds.
+- **Programme administration** — Manage staff access codes, schools, partner organisations, and overdue settings.
+- **Authentication** — Use staff access codes with Supabase Auth and protected server-side administrative operations.
+- **Responsive interface** — Provide accessible, responsive screens built from Radix UI primitives and Tailwind CSS.
 
-## Technology stack
+## Technology Stack
 
-- **TypeScript, React 19** — application language and UI.
-- **TanStack Start and TanStack Router** — server-rendered app framework and file-based routing.
-- **Vite** — development server and build tooling; the configured production adapter uses Nitro with Cloudflare as its default target.
-- **Supabase** — PostgreSQL database, authentication, Row Level Security, and generated database types.
-- **TanStack Query** — application data loading and cache management.
-- **Tailwind CSS 4, Radix UI, and shadcn-style components** — styling and accessible interface primitives.
-- **Vitest and Testing Library** — unit and UI-related tests.
-- **Drizzle Kit** — PostgreSQL migration configuration and SQL migration history.
+- [React 19](https://react.dev/) and [TypeScript](https://www.typescriptlang.org/) — UI and application logic
+- [TanStack Start](https://tanstack.com/start) — server-rendered React application framework
+- [TanStack Router](https://tanstack.com/router) — file-based routing
+- [TanStack Query](https://tanstack.com/query) — data loading, caching, and server-state management
+- [Vite](https://vite.dev/) — development server and build tooling
+- [Supabase](https://supabase.com/) — PostgreSQL, authentication, and database security
+- [PostgreSQL](https://www.postgresql.org/) / PLpgSQL — database triggers and permission enforcement
+- [Drizzle Kit](https://orm.drizzle.team/) — migration configuration and SQL migration history
+- [Tailwind CSS 4](https://tailwindcss.com/) and [Radix UI](https://www.radix-ui.com/) — styling and accessible UI primitives
+- [React Hook Form](https://react-hook-form.com/) and [Zod](https://zod.dev/) — forms and validation
+- [Vitest](https://vitest.dev/) and [Testing Library](https://testing-library.com/) — unit and UI testing
+- [Bun](https://bun.sh/) — recommended package manager and script runner
 
-## Requirements
-
-- [Bun](https://bun.sh/) (recommended; the repository includes `bun.lock` and `bunfig.toml`).
-- A connected Supabase/Lovable Cloud project with the application's database schema and migrations applied.
-- Supabase project URL and publishable key for the browser client. Server-side administrative functions also require the Supabase service-role key; keep it private and never expose it through a `VITE_` variable.
-
-## Installation and local development
-
-1. **Clone the repository and enter the project directory:**
-
-   ```sh
-   git clone https://github.com/MoshoodSO/learner-supported.git
-   cd learner-supported
-   ```
-
-2. **Install dependencies:**
-
-   ```sh
-   bun install
-   ```
-
-   npm can also be used if preferred (`npm install`); use the matching package runner in the following commands.
-
-3. **Configure environment variables.** Create a local `.env` file (or use the environment-file convention supported by your deployment platform) and set the values for your own Supabase project:
-
-   ```dotenv
-   VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-
-   # Server runtime variables
-   SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-   SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-   SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY
-   ```
-
-   The client requires `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`; server-side auth and admin operations use `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`. Never commit real credentials or expose the service-role key in browser code. If generating or applying Drizzle migrations, configure `LOVABLE_DB_MIGRATION_URL` with a database connection string that has the required migration privileges.
-
-4. **Prepare the database.** Connect the app to the intended Supabase project, ensure the schema and SQL migrations in `drizzle/migrations/` have been applied, and configure the required authentication and database policies. The project configuration at `supabase/config.toml` identifies the linked project; use your own project's credentials for local or deployment environments.
-
-5. **Start the development server:**
-
-   ```sh
-   bun run dev
-   ```
-
-   Open the local URL printed by Vite in your terminal.
-
-6. **Run checks or create a production build when needed:**
-
-   ```sh
-   bun run test
-   bun run lint
-   bun run build
-   ```
-
-   To run tests continuously while developing, use `bun run test:watch`. To serve a built app locally, run `bun run preview` after building.
-
-## Usage
-
-### Staff workflow
-
-1. Sign in at `/login` with the access code provided by a programme team admin.
-2. Teachers and school administrators can choose **Flag a student** to create a case using the student's school code, warning signs, and case details.
-3. Staff with case access can open **Cases**, filter by status or overdue state, and open a case to review its timeline or log follow-up.
-4. A programme team admin assigns a social worker. A social worker or team admin can record a partner referral; authorised staff can resolve the case with an outcome.
-5. Programme team admins can use **Admin** to manage staff, schools, partners, and overdue thresholds.
-
-### Development commands
-
-```sh
-# Start the local Vite development server
-bun run dev
-
-# Run the test suite once
-bun run test
-
-# Run ESLint
-bun run lint
-
-# Build the application
-bun run build
-
-# Preview the production build
-bun run preview
-```
-
-The `src/lib/case-logic.ts` module contains shared, side-effect-free workflow helpers, including role checks and overdue calculation. For example, a sensitive concern is always treated as high priority:
-
-```ts
-import { effectivePriority, isOverdue } from "@/lib/case-logic";
-
-const priority = effectivePriority("medium", true); // "high"
-const overdue = isOverdue(
-  "in_follow_up",
-  priority,
-  "2025-01-01T00:00:00.000Z",
-  { high: 3, other: 7 },
-  "2025-01-05T00:00:00.000Z",
-); // true
-```
-
-Role permissions are also represented in shared helpers and tested in `src/test/case-logic.test.ts`. The database trigger in `drizzle/migrations/0002_restrict_case_assignment_and_referrals.sql` independently enforces the assignment and referral rules.
-
-## Project structure
+## Project Structure
 
 ```text
 src/
-  components/       Shared case and interface components
-  integrations/     Supabase browser/server clients and auth middleware
-  lib/              Case rules, session data, and protected admin server functions
-  routes/           File-based home, login, dashboard, cases, and admin pages
-  test/             Vitest tests and test setup
-drizzle/
-  migrations/       PostgreSQL schema and permission migrations
-supabase/           Supabase project configuration
+├── components/       Shared case components and Radix UI primitives
+├── hooks/            Reusable React hooks
+├── integrations/     Supabase browser/server clients and authentication middleware
+├── lib/              Case permissions, workflow rules, sessions, and admin functions
+├── routes/           TanStack file-based application routes
+├── test/             Vitest tests and test setup
+├── router.tsx        TanStack Router configuration
+└── server.ts         SSR error handling and server entry
+
+drizle/
+├── migrations/       PostgreSQL schema and security migrations
+└── schema.ts         Generated schema placeholder
+
+supabase/
+└── config.toml       Supabase project configuration
+
+public/               Static public assets
 ```
+
+## Requirements
+
+- [Bun](https://bun.sh/) 1.x or a compatible Node.js package manager
+- A Supabase project or Lovable Cloud project with the Watchman schema applied
+- Supabase project URL and publishable key
+- A Supabase service-role key for protected server-side administrative operations
+- PostgreSQL migrations from `drizzle/migrations/`
+
+> **Security:** Never expose `SUPABASE_SERVICE_ROLE_KEY` to browser code or commit real secrets to source control.
+
+## Installation
+
+### 1. Clone the repository
+
+```sh
+git clone https://github.com/MoshoodSO/learner-supported.git
+cd learner-supported
+```
+
+### 2. Install dependencies
+
+Using Bun:
+
+```sh
+bun install
+```
+
+npm is also supported:
+
+```sh
+npm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```dotenv
+VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+
+SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY
+
+# Optional: used by Drizzle migration tooling
+LOVABLE_DB_MIGRATION_URL=YOUR_POSTGRES_CONNECTION_URL
+```
+
+The `VITE_SUPABASE_*` variables are used by the browser client. The server-side variables support authenticated and administrative operations. Obtain the values from the project settings of your Supabase or Lovable Cloud project.
+
+### 4. Apply the database migrations
+
+Connect the project to the intended Supabase/PostgreSQL database and apply every migration in `drizzle/migrations/` in numerical order. The migrations establish the application schema and PostgreSQL trigger protections for assignments, referrals, private student data, case deletion, and graduation outcomes.
+
+If your workflow uses Drizzle migration tooling, ensure `LOVABLE_DB_MIGRATION_URL` points to the target database before running the appropriate migration command.
+
+### 5. Start the development server
+
+Using Bun:
+
+```sh
+bun run dev
+```
+
+Using npm:
+
+```sh
+npm run dev
+```
+
+Open the local URL shown in the terminal, usually `http://localhost:5173`.
+
+### 6. Sign in
+
+Visit `/login` and enter a staff access code supplied by a programme team administrator. Watchman derives the temporary authentication email from the access code and uses Supabase for the password-based sign-in session.
+
+## Available Commands
+
+| Command | Description |
+| --- | --- |
+| `bun run dev` | Start the Vite development server |
+| `bun run build` | Create a production build |
+| `bun run preview` | Preview the production build locally |
+| `bun run test` | Run the Vitest suite once |
+| `bun run test:watch` | Run tests in watch mode |
+| `bun run lint` | Run ESLint |
+| `bun run format` | Format the project with Prettier |
+
+To use npm instead of Bun, replace `bun run` with `npm run`.
+
+## Staff Workflow
+
+1. A teacher or school administrator signs in and flags a student using the school's student code.
+2. The dashboard presents priority, status, follow-up, and overdue information.
+3. A programme team administrator assigns eligible social workers to cases.
+4. Assigned social workers and team administrators record partner referrals and follow-up activity.
+5. Teachers or vice principals at the student's school can manage that school's cases and mark eligible resolved cases as graduated.
+6. Programme administrators manage staff access codes, schools, partner organisations, and overdue thresholds.
+
+## Permissions
+
+Watchman enforces permissions in both the interface and the database:
+
+- Teachers and school/VP administrators may fully manage cases for their own school.
+- Only programme team administrators may assign social workers.
+- Social workers and programme team administrators may create referrals.
+- Only teachers or school/VP administrators at the matching school may mark graduation.
+- PostgreSQL triggers validate assignment, referral, and graduation changes even if a client bypasses the UI.
+
+The shared workflow helpers are in `src/lib/case-logic.ts`, with tests in `src/test/case-logic.test.ts`. Database enforcement is implemented in `drizzle/migrations/0002_restrict_case_assignment_and_referrals.sql` and `drizzle/migrations/0004_secure_graduation_outcome.sql`.
 
 ## Testing
 
@@ -149,5 +173,36 @@ Run the test suite with:
 bun run test
 ```
 
-Tests run in Vitest with a jsdom environment. Current coverage includes app route matching and case permission/business rules.
+The test suite includes route-rendering checks and role/business-rule tests for assignment, referrals, graduation, full case management, and student-name visibility.
 
+## Deployment
+
+The Vite configuration uses Lovable's TanStack configuration, which includes the TanStack Start and Nitro plugins. The configured Nitro deployment target defaults to Cloudflare. Before deploying:
+
+1. Apply all database migrations to the production database.
+2. Configure authentication redirect and environment settings in Supabase or Lovable Cloud.
+3. Add the required public and server environment variables to the deployment platform.
+4. Build the application with `bun run build`.
+5. Deploy the generated Nitro-compatible application according to the target platform's instructions.
+
+> **Lovable projects:** Commits pushed to the connected branch sync to Lovable. Keep the connected branch in a working state and avoid rewriting already-published history.
+
+## Contributing
+
+Contributions are welcome. Before submitting a change:
+
+1. Create a focused branch from the current default branch.
+2. Keep sensitive case data and service-role credentials out of tests and commits.
+3. Update shared role helpers and database migrations together when permissions change.
+4. Run formatting, linting, tests, and a production build:
+
+```sh
+bun run format
+bun run lint
+bun run test
+bun run build
+```
+
+## License
+
+This project does not currently include a license file. Add one to the repository before using it in production or redistribution; until then, all rights remain with the project owner unless otherwise stated.
