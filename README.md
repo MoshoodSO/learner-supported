@@ -49,7 +49,7 @@ learner-supported/
  └── supabase/
     └── config.toml       Supabase project configuration
     
-    public/               Static public assets
+ └── public/               Static public assets
 ```
 
 ## Requirements
