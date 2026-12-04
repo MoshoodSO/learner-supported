@@ -36,6 +36,13 @@
       "when": 1796143162482,
       "tag": "0004_secure_graduation_outcome",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796407464538,
+      "tag": "0005_restrict_reference_and_settings_reads",
+      "breakpoints": true
     }
   ]
 }
