@@ -46,9 +46,9 @@ learner-supported/
  ├── drizle/
  |   ├── migrations/       PostgreSQL schema and security migrations
  |   └── schema.ts         Generated schema placeholder  
- └── supabase/
-    └── config.toml       Supabase project configuration
-    
+ ├── supabase/
+ |   └── config.toml       Supabase project configuration
+ |   
  └── public/               Static public assets
 ```
 
