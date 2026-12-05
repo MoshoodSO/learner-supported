@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       case_student_names: {
         Row: {
+          age: number | null
           case_id: string
           created_at: string
           full_name: string
@@ -23,12 +24,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          age?: number | null
           case_id: string
           created_at?: string
           full_name: string
           school_id: string
         }
         Update: {
+          age?: number | null
           case_id?: string
           created_at?: string
           full_name?: string
@@ -327,6 +330,33 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      student_code_counters: {
+        Row: {
+          last_serial: number
+          school_id: string
+          student_class: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_serial?: number
+          school_id: string
+          student_class: string
+        }
+        Update: {
+          last_serial?: number
+          school_id?: string
+          student_class?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_code_counters_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {

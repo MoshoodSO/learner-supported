@@ -43,6 +43,13 @@
       "when": 1796407464538,
       "tag": "0005_restrict_reference_and_settings_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796486264911,
+      "tag": "0006_generate_student_codes_and_store_private_age",
+      "breakpoints": true
     }
   ]
 }
