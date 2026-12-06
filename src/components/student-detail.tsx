@@ -5,11 +5,12 @@ interface Props {
   code: string;
   cls: string;
   gender: string;
+  age: number | null;
   className?: string;
 }
 
 /** Clickable private student name; the dialog shows the student's details. */
-export function StudentDetail({ name, code, cls, gender, className }: Props) {
+export function StudentDetail({ name, code, cls, gender, age, className }: Props) {
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -21,7 +22,7 @@ export function StudentDetail({ name, code, cls, gender, className }: Props) {
         <DialogHeader>
           <DialogTitle>Student details</DialogTitle>
           <DialogDescription>
-            Only teachers, VP Academics and the programme admin can see the name. Everyone else sees the case code only.
+            Only teachers and VP Academics at this school, and the programme admin, can see the name and age.
           </DialogDescription>
         </DialogHeader>
         <dl className="grid gap-3 text-sm">
@@ -29,6 +30,7 @@ export function StudentDetail({ name, code, cls, gender, className }: Props) {
           <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Student code</dt><dd className="font-medium">{code}</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Class</dt><dd className="font-medium">{cls}</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Gender</dt><dd className="font-medium">{gender}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Age</dt><dd className="font-medium">{age == null ? "Not recorded" : `${age} years`}</dd></div>
         </dl>
       </DialogContent>
     </Dialog>

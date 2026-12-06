@@ -18,11 +18,11 @@ export type UpdateAction =
 export type AppRole = "teacher" | "school_admin" | "social_worker" | "team_admin";
 
 /**
- * The student name is private: only teachers and VP Academics of the student's
- * school, plus the programme team admin, may see it. Everyone else — including
+ * Private student details are visible only to teachers and VP Academics of the
+ * student's school, plus the programme team admin. Everyone else — including
  * social workers and other schools — works with the case/student code only.
  */
-export function canSeeStudentName(
+export function canSeePrivateStudentDetails(
   me: { role: AppRole; schoolId: string | null } | null | undefined,
 ): boolean {
   if (!me) return false;

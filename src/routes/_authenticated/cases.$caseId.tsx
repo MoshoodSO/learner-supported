@@ -3,8 +3,8 @@ import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanst
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { meQuery, partnersQuery, settingsQuery, staffNamesQuery, studentNamesQuery } from "@/lib/session";
-import { canAssignSocialWorker, canFullyManageCase, canMarkStudentGraduated, canReferToPartner, canSeeStudentName, effectivePriority, isOverdue, type CaseOutcome, type CasePriority, type UpdateAction } from "@/lib/case-logic";
+import { meQuery, partnersQuery, settingsQuery, staffNamesQuery, studentDetailsQuery, type PrivateStudentDetails } from "@/lib/session";
+import { canAssignSocialWorker, canFullyManageCase, canMarkStudentGraduated, canReferToPartner, canSeePrivateStudentDetails, effectivePriority, isOverdue, type CaseOutcome, type CasePriority, type UpdateAction } from "@/lib/case-logic";
 import { ATTENDANCE_PROMPT_BELOW, CLASSES, GENDERS, OUTCOMES, PRIORITIES, REFERRAL_SERVICES, UPDATE_ACTIONS, WARNING_SIGNS, outcomeLabel, updateActionLabel, warningSignLabel } from "@/lib/constants";
 import { StudentDetail } from "@/components/student-detail";
 import type { Me } from "@/lib/session";
@@ -28,7 +28,7 @@ const caseQuery = (id: string) => queryOptions({
 
 export const Route = createFileRoute("/_authenticated/cases/$caseId")({
   head: () => ({ meta: [{ title: "Case details — Watchman" }, { name: "description", content: "Case follow-up, referral and outcome." }, { property: "og:title", content: "Case details — Watchman" }, { property: "og:description", content: "Case follow-up, referral and outcome." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  loader: ({ context, params }) => Promise.all([context.queryClient.ensureQueryData(caseQuery(params.caseId)), context.queryClient.ensureQueryData(partnersQuery), context.queryClient.ensureQueryData(settingsQuery), context.queryClient.ensureQueryData(studentNamesQuery)]),
+  loader: ({ context, params }) => Promise.all([context.queryClient.ensureQueryData(caseQuery(params.caseId)), context.queryClient.ensureQueryData(partnersQuery), context.queryClient.ensureQueryData(settingsQuery), context.queryClient.ensureQueryData(studentDetailsQuery)]),
   component: CaseDetail,
   errorComponent: ({ error }) => <p className="text-destructive">{(error as Error).message}</p>,
   notFoundComponent: () => <p>Case not found.</p>,
@@ -39,11 +39,12 @@ const sel = "h-9 w-full rounded-md border border-input bg-background px-3 text-s
 type CaseRow = Database["public"]["Tables"]["cases"]["Row"];
 
 /** Teachers and VP Academics can edit every detail of the case and delete it. */
-function EditCaseSection({ c, me, name }: { c: CaseRow; me: Me; name: string | undefined }) {
+function EditCaseSection({ c, me, details }: { c: CaseRow; me: Me; details: PrivateStudentDetails | undefined }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
-  const [nameVal, setNameVal] = useState(name ?? "");
+  const [nameVal, setNameVal] = useState(details?.fullName ?? "");
+  const [ageVal, setAgeVal] = useState(details?.age == null ? "" : String(details.age));
   const [cls, setCls] = useState(c.student_class);
   const [gender, setGender] = useState(c.gender);
   const [signs, setSigns] = useState<string[]>((c.warning_signs as string[]) ?? []);
@@ -56,6 +57,11 @@ function EditCaseSection({ c, me, name }: { c: CaseRow; me: Me; name: string | u
   const [busy, setBusy] = useState(false);
 
   async function save() {
+    const ageValue = ageVal.trim() === "" ? null : Number(ageVal);
+    if (ageValue !== null && (!Number.isInteger(ageValue) || ageValue < 0)) {
+      toast.error("Enter the student's age in whole years.");
+      return;
+    }
     setBusy(true);
     const { error } = await supabase.from("cases").update({
       student_class: cls, gender, warning_signs: signs, sensitive_concern: sensitive,
@@ -67,8 +73,8 @@ function EditCaseSection({ c, me, name }: { c: CaseRow; me: Me; name: string | u
     if (!error && nameVal.trim()) {
       const { data: existing } = await supabase.from("case_student_names").select("case_id").eq("case_id", c.id).maybeSingle();
       const r = existing
-        ? await supabase.from("case_student_names").update({ full_name: nameVal.trim() }).eq("case_id", c.id)
-        : await supabase.from("case_student_names").insert({ case_id: c.id, school_id: c.school_id, full_name: nameVal.trim() });
+        ? await supabase.from("case_student_names").update({ full_name: nameVal.trim(), age: ageValue }).eq("case_id", c.id)
+        : await supabase.from("case_student_names").insert({ case_id: c.id, school_id: c.school_id, full_name: nameVal.trim(), age: ageValue });
       nameErr = r.error?.message ?? null;
     }
     setBusy(false);
@@ -77,13 +83,13 @@ function EditCaseSection({ c, me, name }: { c: CaseRow; me: Me; name: string | u
       return;
     }
     if (nameErr) {
-      toast.error(`Case saved, but the student name could not be updated: ${nameErr}`);
+      toast.error(`Case saved, but the private student details could not be updated: ${nameErr}`);
       return;
     }
     toast.success("Case updated");
     setEditing(false);
     await qc.invalidateQueries({ queryKey: ["cases"] });
-    await qc.invalidateQueries({ queryKey: ["student-names"] });
+    await qc.invalidateQueries({ queryKey: ["student-details"] });
   }
 
   async function remove() {
@@ -96,7 +102,7 @@ function EditCaseSection({ c, me, name }: { c: CaseRow; me: Me; name: string | u
     }
     toast.success("Case deleted");
     await qc.invalidateQueries({ queryKey: ["cases"] });
-    await qc.invalidateQueries({ queryKey: ["student-names"] });
+    await qc.invalidateQueries({ queryKey: ["student-details"] });
     navigate({ to: "/cases" });
   }
 
@@ -160,11 +166,12 @@ function EditCaseSection({ c, me, name }: { c: CaseRow; me: Me; name: string | u
       <div className="space-y-2">
         <Label>Student name (private)</Label>
         <Input value={nameVal} onChange={(e) => setNameVal(e.target.value)} placeholder="Full name" />
-        <p className="text-xs text-muted-foreground">The case code cannot be changed. Only teachers, VP Academics of this school and the programme admin can see the name.</p>
+        <p className="text-xs text-muted-foreground">The case code cannot be changed. Only teachers and VP Academics at this school, and the programme admin, can see these details.</p>
       </div>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-2"><Label>Class</Label><select className={sel} value={cls} onChange={(e) => setCls(e.target.value)}>{CLASSES.map((x) => <option key={x}>{x}</option>)}</select></div>
         <div className="space-y-2"><Label>Gender</Label><select className={sel} value={gender} onChange={(e) => setGender(e.target.value)}>{GENDERS.map((g) => <option key={g}>{g}</option>)}</select></div>
+        <div className="space-y-2"><Label>Age (private)</Label><Input type="number" min={0} step={1} value={ageVal} onChange={(e) => setAgeVal(e.target.value)} /></div>
         <div className="space-y-2"><Label>Attendance %</Label><Input type="number" min={0} max={100} value={attendance} onChange={(e) => setAttendance(e.target.value)} /></div>
       </div>
       {attendance && Number(attendance) < ATTENDANCE_PROMPT_BELOW && <p className="text-xs text-priority-medium-foreground">Attendance below {ATTENDANCE_PROMPT_BELOW}% — consider adding "Absenteeism" as a sign.</p>}
@@ -196,7 +203,7 @@ function CaseDetail() {
   const qc = useQueryClient();
   const { data: { c, updates } } = useSuspenseQuery(caseQuery(caseId));
   const { data: me } = useSuspenseQuery(meQuery);
-  const { data: studentNames } = useSuspenseQuery(studentNamesQuery);
+  const { data: studentDetails } = useSuspenseQuery(studentDetailsQuery);
   const { data: partners } = useSuspenseQuery(partnersQuery);
   const { data: limits } = useSuspenseQuery(settingsQuery);
   const ids = c ? [c.flagged_by, c.assigned_to, ...updates.map((u) => u.author)].filter(Boolean) as string[] : [];
@@ -227,6 +234,7 @@ function CaseDetail() {
 
   if (!c || !me) return <p className="text-muted-foreground">Case not found or you don't have access.</p>;
   const canManage = me.role !== "teacher";
+  const details = studentDetails[c.id];
   const canAssign = canAssignSocialWorker(me.role);
   const canRefer = canReferToPartner(me.role);
   const open = c.status !== "resolved";
@@ -278,9 +286,9 @@ function CaseDetail() {
             <dl className="grid gap-4 text-sm sm:grid-cols-3">
               <div><dt className="text-muted-foreground">Student</dt><dd className="font-medium">
                 {c.student_code}
-                {canSeeStudentName(me) && (
-                  studentNames[c.id]
-                    ? <div className="mt-0.5"><StudentDetail name={studentNames[c.id]!} code={c.student_code} cls={c.student_class} gender={c.gender} className="text-sm" /></div>
+                {canSeePrivateStudentDetails(me) && (
+                  details
+                    ? <div className="mt-0.5"><StudentDetail name={details.fullName} code={c.student_code} cls={c.student_class} gender={c.gender} age={details.age} className="text-sm" /></div>
                     : <div className="mt-0.5 text-xs font-normal text-muted-foreground">Name not recorded</div>
                 )}
               </dd></div>
@@ -318,7 +326,7 @@ function CaseDetail() {
 
         {(canManage || canFullyManageCase(me)) && (
           <aside className="space-y-6">
-            {canFullyManageCase(me) && <EditCaseSection c={c} me={me} name={studentNames[c.id]} />}
+            {canFullyManageCase(me) && <EditCaseSection c={c} me={me} details={details} />}
             {canManage && open && (
             <>
             {canAssign && (

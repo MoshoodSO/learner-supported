@@ -72,11 +72,16 @@ export const staffNamesQuery = (ids: string[]) =>
     },
   });
 
-/** Private student names; the database only returns rows this user may see. */
-export const studentNamesQuery = queryOptions({
-  queryKey: ["student-names"],
+export interface PrivateStudentDetails {
+  fullName: string;
+  age: number | null;
+}
+
+/** Private student details; the database only returns rows this user may see. */
+export const studentDetailsQuery = queryOptions({
+  queryKey: ["student-details"],
   queryFn: async () => {
-    const { data } = await supabase.from("case_student_names").select("case_id, full_name");
-    return Object.fromEntries((data ?? []).map((n) => [n.case_id, n.full_name])) as Record<string, string>;
+    const { data } = await supabase.from("case_student_names").select("case_id, full_name, age");
+    return Object.fromEntries((data ?? []).map((n) => [n.case_id, { fullName: n.full_name, age: n.age }])) as Record<string, PrivateStudentDetails>;
   },
 });
