@@ -5,5 +5,7 @@
 - [x] Restrict case assignments to team admins and referrals to social workers/team admins
 - [x] Fix pending case detail build errors and verify workflow permission tests
 - [x] Let teachers and VP Academics mark a student as graduated, recording the case outcome securely
-- [ ] Automatically generate student codes in school-class-serial format when cases are flagged
-- [ ] Store student age with private details visible only to authorized school staff and programme admins
+- [x] Automatically generate student codes in school-class-serial format when cases are flagged
+- [x] Store student age with private details visible only to authorized school staff and programme admins
+- [x] Show staff-list loading and server errors instead of a misleading empty contacts list
+- [ ] Configure Vercel server variables and secure admin account provisioning (waiting on hosting/backend configuration)

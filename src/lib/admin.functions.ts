@@ -108,8 +108,10 @@ export const listStaff = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const admin = await assertTeamAdmin(context);
-    const { data: profiles } = await admin.from("profiles").select("*").order("created_at");
-    const { data: roles } = await admin.from("user_roles").select("user_id, role");
+    const { data: profiles, error: profilesError } = await admin.from("profiles").select("*").order("created_at");
+    if (profilesError) throw new Error(`Could not load staff contacts: ${profilesError.message}`);
+    const { data: roles, error: rolesError } = await admin.from("user_roles").select("user_id, role");
+    if (rolesError) throw new Error(`Could not load staff roles: ${rolesError.message}`);
     return (profiles ?? []).map((p) => ({ ...p, role: roles?.find((r) => r.user_id === p.id)?.role ?? null }));
   });
 

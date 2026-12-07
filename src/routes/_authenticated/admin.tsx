@@ -42,7 +42,7 @@ function Staff() {
   const list = useServerFn(listStaff);
   const create = useServerFn(createStaff);
   const toggle = useServerFn(setStaffActive);
-  const { data: staff = [] } = useQuery({ queryKey: ["staff"], queryFn: () => list() });
+  const { data: staff = [], error: staffError, isPending: staffLoading } = useQuery({ queryKey: ["staff"], queryFn: () => list() });
   const { data: schools } = useSuspenseQuery(schoolsQuery);
   const [name, setName] = useState("");
   const [role, setRole] = useState<AppRole>("teacher");
@@ -67,20 +67,30 @@ function Staff() {
         {newCode && <p className="rounded-md bg-case-resolved p-3 text-sm text-case-resolved-foreground sm:col-span-4">New access code: <b className="font-mono text-base">{newCode}</b> — share it privately with the staff member.</p>}
       </div>
       <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <table className="w-full text-sm">
-          <thead className="bg-secondary/60 text-left text-muted-foreground"><tr><th className="p-3">Name</th><th className="p-3">Role</th><th className="p-3">School</th><th className="p-3">Access code</th><th className="p-3"></th></tr></thead>
-          <tbody className="divide-y divide-border">
-            {staff.map((p) => (
-              <tr key={p.id} className={p.active ? "" : "opacity-50"}>
-                <td className="p-3 font-medium">{p.full_name}</td>
-                <td className="p-3">{p.role ? ROLE_LABELS[p.role] : "—"}</td>
-                <td className="p-3">{schools.find((s) => s.id === p.school_id)?.school_number ?? "All"}</td>
-                <td className="p-3 font-mono">{p.access_code}</td>
-                <td className="p-3 text-right"><Button size="sm" variant="outline" onClick={async () => { try { await toggle({ data: { userId: p.id, active: !p.active } }); qc.invalidateQueries({ queryKey: ["staff"] }); } catch (e) { toast.error((e as Error).message); } }}>{p.active ? "Deactivate" : "Reactivate"}</Button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        {staffError ? (
+          <p role="alert" className="p-4 text-sm text-destructive">
+            Staff contacts couldn’t be loaded: {staffError instanceof Error ? staffError.message : "Please check the server configuration."}
+          </p>
+        ) : staffLoading ? (
+          <p className="p-4 text-sm text-muted-foreground">Loading staff contacts…</p>
+        ) : staff.length === 0 ? (
+          <p className="p-4 text-sm text-muted-foreground">No staff contacts found.</p>
+        ) : (
+          <table className="w-full text-sm">
+            <thead className="bg-secondary/60 text-left text-muted-foreground"><tr><th className="p-3">Name</th><th className="p-3">Role</th><th className="p-3">School</th><th className="p-3">Access code</th><th className="p-3"></th></tr></thead>
+            <tbody className="divide-y divide-border">
+              {staff.map((p) => (
+                <tr key={p.id} className={p.active ? "" : "opacity-50"}>
+                  <td className="p-3 font-medium">{p.full_name}</td>
+                  <td className="p-3">{p.role ? ROLE_LABELS[p.role] : "—"}</td>
+                  <td className="p-3">{schools.find((s) => s.id === p.school_id)?.school_number ?? "All"}</td>
+                  <td className="p-3 font-mono">{p.access_code}</td>
+                  <td className="p-3 text-right"><Button size="sm" variant="outline" onClick={async () => { try { await toggle({ data: { userId: p.id, active: !p.active } }); qc.invalidateQueries({ queryKey: ["staff"] }); } catch (e) { toast.error((e as Error).message); } }}>{p.active ? "Deactivate" : "Reactivate"}</Button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </div>
   );
