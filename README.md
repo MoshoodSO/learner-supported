@@ -161,7 +161,7 @@ Watchman enforces permissions in both the interface and the database:
 - Only teachers or school/VP administrators at the matching school may mark graduation.
 - PostgreSQL triggers validate assignment, referral, and graduation changes even if a client bypasses the UI.
 
-The shared workflow helpers are in `src/lib/case-logic.ts`, with tests in `src/test/case-logic.test.ts`. Database enforcement is implemented in `drizzle/migrations/0002_restrict_case_assignment_and_referrals.sql` and `drizzle/migrations/0004_secure_graduation_outcome.sql`.
+<!-- The shared workflow helpers are in `src/lib/case-logic.ts`, with tests in `src/test/case-logic.test.ts`. Database enforcement is implemented in `drizzle/migrations/0002_restrict_case_assignment_and_referrals.sql` and `drizzle/migrations/0004_secure_graduation_outcome.sql`. -->
 
 ## Testing
 
