@@ -2,6 +2,9 @@
 
 **Watchman** is a privacy-conscious case-management platform for school dropout prevention. Teachers and school administrators identify early warning signs using student codes, social workers manage follow-up, and programme administrators coordinate case assignments and referrals to trusted partner organisations.
 
+## Live Site
+The website [link](https://learner-supported.vercel.app/)
+
 ## Key Features
 
 - **Student case management** — Flag, search, prioritise, and track learner cases through identification, follow-up, referral, and resolution stages.
