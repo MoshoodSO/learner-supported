@@ -7,7 +7,7 @@ The website [link](https://learner-supported.vercel.app/)
 
 ## Screenshots
 | Home Page      | Sign Up | Admin Page |
-|-------------------------------------------------------|-------------------------------------------------------|
+|-------------------------------------------------------|-------------------------------------------------------|-------------------------------------------------------|
 | ![Homepage](https://github.com/MoshoodSO/learner-supported/blob/main/HomePage.png) | ![SignUp](https://github.com/MoshoodSO/learner-supported/blob/main/SignUp.png) | ![AdminPage](https://github.com/MoshoodSO/learner-supported/blob/main/adminPage.png)
 
 ## Key Features
