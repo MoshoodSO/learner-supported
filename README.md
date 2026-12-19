@@ -212,3 +212,13 @@ bun run build
 ## License
 
 This project does not currently include a license file. Add one to the repository before using it in production or redistribution; until then, all rights remain with the project owner unless otherwise stated.
+
+## 📫 Contact
+
+For questions or suggestions, kindly reach out.
+
+- Name: Shoyombo Moshood Olanrewaju
+- GitHub: https://github.com/MoshoodSO
+- LinkedIn: https://www.linkedin.com/in/shoyombo-moshood-582003126
+- Personal site: https://moshoodso.vercel.app/
+- Email: shoyombomoshood1@gmail.com
