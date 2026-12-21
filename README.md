@@ -56,6 +56,7 @@ learner-supported/
  |   └── schema.ts         Generated schema placeholder  
  ├── supabase/
  |   └── config.toml       Supabase project configuration
+ ├── .env
  └── public/               Static public assets
 ```
 
