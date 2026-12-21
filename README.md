@@ -57,6 +57,8 @@ learner-supported/
  ├── supabase/
  |   └── config.toml       Supabase project configuration
  ├── .env
+ ├── .gitignore
+ ├── .prettierignore
  └── public/               Static public assets
 ```
 
