@@ -56,11 +56,12 @@ learner-supported/
  |   └── schema.ts         Generated schema placeholder  
  ├── supabase/
  |   └── config.toml       Supabase project configuration
+ ├── public/               Static public assets
  ├── .env
  ├── .gitignore
  ├── .prettierignore
  ├── .prettierrc
- └── public/               Static public assets
+ └── README.md
 ```
 
 ## Requirements
