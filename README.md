@@ -59,6 +59,7 @@ learner-supported/
  ├── .env
  ├── .gitignore
  ├── .prettierignore
+ ├── .prettierrc
  └── public/               Static public assets
 ```
 
