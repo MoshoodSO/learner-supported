@@ -61,6 +61,7 @@ learner-supported/
  ├── .gitignore
  ├── .prettierignore
  ├── .prettierrc
+ ├── AGENTS.md
  └── README.md
 ```
 
